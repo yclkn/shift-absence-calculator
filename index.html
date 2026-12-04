@@ -107,7 +107,7 @@
       }
     }
 
-    /* Operational Schedule-Board Header */
+    /* Header */
     .board-header {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -115,7 +115,7 @@
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-card);
       padding: 1.25rem 1.25rem 1.125rem;
-      margin-block-end: 1rem;
+      margin-block-end: 0.9rem;
     }
 
     .board-header-top {
@@ -135,7 +135,7 @@
       font-family: var(--font-mono);
       font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--blue-ink);
       margin-block-end: 0.25rem;
@@ -150,10 +150,10 @@
     }
 
     .board-subtitle {
-      margin: 0.35rem 0 0;
+      margin: 0.4rem 0 0;
       color: var(--ink-secondary);
-      font-size: 0.9375rem;
-      max-inline-size: 68ch;
+      font-size: 0.95rem;
+      max-inline-size: 72ch;
     }
 
     .status-pill {
@@ -228,30 +228,161 @@
       flex-shrink: 0;
     }
 
-    /* Primary Toolbar */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+    /* Accessible Disclosures (<details>) */
+    details.disclosure-card,
+    details.guide-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
       margin-block-end: 1rem;
     }
 
-    .toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
+    details.guide-card {
+      border-color: var(--blue-border);
+      background: #FAFDFF;
     }
 
+    details.disclosure-card > summary,
+    details.guide-card > summary,
+    details.schema-details > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-primary);
+      user-select: none;
+    }
+
+    details.disclosure-card > summary::-webkit-details-marker,
+    details.guide-card > summary::-webkit-details-marker,
+    details.schema-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.disclosure-card > summary,
+    details.guide-card > summary {
+      padding: 0.85rem 1.15rem;
+      font-size: 0.92rem;
+      border-radius: var(--radius-md);
+    }
+
+    details.disclosure-card > summary:hover,
+    details.guide-card > summary:hover {
+      background: var(--bg-subtle);
+    }
+
+    details.guide-card > summary {
+      color: var(--blue-ink);
+    }
+
+    details.guide-card > summary:hover {
+      background: var(--blue-tint);
+    }
+
+    details.disclosure-card > summary::before,
+    details.guide-card > summary::before,
+    details.schema-details > summary::before {
+      content: "";
+      inline-size: 0.65rem;
+      block-size: 0.65rem;
+      flex-shrink: 0;
+      background-color: currentColor;
+      clip-path: polygon(18% 8%, 88% 50%, 18% 92%);
+      transform: rotate(0deg);
+    }
+
+    details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details > summary::before {
+        transition: transform 180ms ease;
+      }
+
+      details.disclosure-card::details-content,
+      details.guide-card::details-content,
+      details.schema-details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
+        transition: block-size 220ms ease-in-out, content-visibility 220ms ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+
+      details.disclosure-card:not([open])::details-content,
+      details.guide-card:not([open])::details-content,
+      details.schema-details:not([open])::details-content {
+        block-size: 0;
+      }
+    }
+
+    .disclosure-body {
+      padding: 0.25rem 1.15rem 1.15rem;
+      border-block-start: 1px solid var(--border-subtle);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-block-start: 0.85rem;
+    }
+
+    @media (min-width: 720px) {
+      .guide-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .guide-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.95rem;
+    }
+
+    .guide-item-title {
+      margin: 0 0 0.3rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .guide-item p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .guide-item code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 0.05rem 0.3rem;
+      border-radius: 4px;
+      color: var(--ink-primary);
+    }
+
+    .guide-tip {
+      margin: 0.85rem 0 0;
+      font-size: 0.83rem;
+      color: var(--blue-ink);
+    }
+
+    /* Buttons & Focus */
     button,
     .file-trigger {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      min-block-size: 2.5rem;
+      min-block-size: 2.45rem;
       padding: 0.5rem 0.95rem;
       border-radius: var(--radius-sm);
       font-family: var(--font-sans);
@@ -274,6 +405,8 @@
     .file-trigger:focus-visible,
     input:focus-visible,
     textarea:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
     .table-wrapper:focus-visible {
       outline: 2px solid var(--blue);
       outline-offset: 2px;
@@ -335,7 +468,14 @@
       cursor: not-allowed;
     }
 
-    /* Cards & Grids */
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    /* Cards & Headings */
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
@@ -350,7 +490,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem 1rem;
-      margin-block-end: 0.75rem;
+      margin-block-end: 0.65rem;
     }
 
     h2 {
@@ -368,11 +508,311 @@
       color: var(--ink-primary);
     }
 
-    .input-grid {
+    .section-helper {
+      margin: 0 0 0.85rem;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Tabbed Input Workspace (Modern Web Guidance) */
+    .workspace-tabs-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      margin-block-end: 1rem;
+      overflow: hidden;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding: 0 1rem;
+      background: var(--bg-subtle);
+      border-block-end: 1px solid var(--border-subtle);
+    }
+
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 0.25rem;
+      scrollbar-width: none;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      flex: none;
+      min-block-size: 2.85rem;
+      padding: 0.65rem 1rem;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--blue-ink);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--blue);
+    }
+
+    .tabs-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding-block: 0.45rem;
+    }
+
+    .loaded-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 0.2rem 0.6rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tab panels stay unstyled on the panel element itself for hidden="until-found" compatibility */
+    .tab-panel-body {
+      padding: 1.15rem 1.25rem 1.25rem;
+    }
+
+    /* Quick Check Tab Layout */
+    .quick-top-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 1rem;
       margin-block-end: 1rem;
+    }
+
+    @media (min-width: 860px) {
+      .quick-top-grid {
+        grid-template-columns: 1.45fr 1fr;
+      }
+    }
+
+    .quick-forms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 920px) {
+      .quick-forms-grid {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .subcard {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .subcard-demo {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .subcard-demo h3 {
+      color: var(--amber-ink);
+    }
+
+    .subcard-demo p {
+      margin: 0.25rem 0 0;
+      font-size: 0.85rem;
+      color: var(--amber-ink);
+    }
+
+    .quick-bf-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .quick-bf-output {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      min-block-size: 4.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+
+    .quick-bf-score-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.75rem;
+    }
+
+    .quick-bf-number {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .quick-bf-formula {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-bf-explain {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    .rate-defaults-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      margin-block-end: 0.85rem;
+    }
+
+    .rate-defaults-title {
+      margin: 0 0 0.2rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .rate-defaults-note {
+      margin: 0 0 0.65rem;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .rate-defaults-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.6rem;
+    }
+
+    @media (min-width: 520px) {
+      .rate-defaults-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cost-rate-footnote {
+      margin: -0.25rem 0 0.7rem;
+      padding: 0.45rem 0.65rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .cost-rate-footnote.is-hours-only {
+      background: var(--blue-tint);
+      border-color: var(--blue-border);
+      color: var(--blue-ink);
+    }
+
+    /* Mini Forms for Shift & Absence Row Adders */
+    .mini-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem 0.75rem;
+    }
+
+    @media (min-width: 560px) {
+      .mini-form-grid.shift-fields {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .mini-form-grid .span-2 {
+      grid-column: span 2;
+    }
+
+    @media (min-width: 560px) {
+      .mini-form-grid.shift-fields .span-2 {
+        grid-column: span 1;
+      }
+    }
+
+    .optional-row-label {
+      margin: 0.75rem 0 0.45rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+
+    .mini-form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-block-start: 0.85rem;
+    }
+
+    .inline-feedback {
+      font-size: 0.81rem;
+      font-weight: 500;
+      color: var(--green-ink);
+    }
+
+    .inline-feedback.is-error {
+      color: var(--red-ink);
+    }
+
+    /* Bulk CSV Tab */
+    .csv-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-block-end: 0.9rem;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
     }
 
     @media (min-width: 860px) {
@@ -381,23 +821,70 @@
       }
     }
 
-    .schema-hint {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--ink-secondary);
+    .csv-box-card {
       background: var(--bg-subtle);
       border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+    }
+
+    .schema-details {
       margin-block-end: 0.6rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .schema-details > summary {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .schema-details-body {
+      padding: 0.5rem 0.65rem 0.65rem;
+      border-block-start: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .col-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-block-end: 0.5rem;
+    }
+
+    .col-pill {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      padding: 0.14rem 0.45rem;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
+    }
+
+    .col-pill.is-optional {
+      color: var(--ink-muted);
+      border-style: dashed;
+    }
+
+    .schema-raw {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
       overflow-x: auto;
       white-space: nowrap;
     }
 
     .csv-textarea {
       width: 100%;
-      min-block-size: 11.5rem;
+      min-block-size: 11rem;
       padding: 0.7rem 0.8rem;
       font-family: var(--font-mono);
       font-size: 0.8125rem;
@@ -420,13 +907,22 @@
       justify-content: space-between;
       gap: 0.5rem;
       margin-block-start: 0.45rem;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--ink-secondary);
     }
 
-    /* Policy Form & :user-invalid Validation */
+    /* Form Fields & :user-invalid Validation */
     .policy-card {
-      margin-block-end: 1.25rem;
+      margin-block-end: 1.15rem;
+    }
+
+    .policy-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block: 0.75rem 0.85rem;
     }
 
     .policy-grid {
@@ -438,10 +934,11 @@
     .field {
       display: flex;
       flex-direction: column;
+      min-inline-size: 0;
     }
 
     .field label {
-      font-size: 0.8125rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--ink-primary);
       margin-block-end: 0.2rem;
@@ -449,18 +946,18 @@
 
     .field .hint {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--ink-secondary);
-      margin-block-end: 0.35rem;
-      min-block-size: 1.1rem;
+      margin-block-end: 0.3rem;
+      min-block-size: 1rem;
     }
 
     .field input {
       width: 100%;
-      min-block-size: 2.35rem;
-      padding: 0.45rem 0.65rem;
+      min-block-size: 2.3rem;
+      padding: 0.4rem 0.6rem;
       font-family: var(--font-mono);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       font-variant-numeric: tabular-nums;
       color: var(--ink-primary);
       background: var(--bg-card);
@@ -468,10 +965,18 @@
       border-radius: var(--radius-sm);
     }
 
+    .field input[type="text"] {
+      font-family: var(--font-sans);
+    }
+
+    .field input.mono-text {
+      font-family: var(--font-mono);
+    }
+
     .error-msg {
       display: none;
-      margin-block-start: 0.3rem;
-      font-size: 0.78rem;
+      margin-block-start: 0.25rem;
+      font-size: 0.76rem;
       font-weight: 500;
       color: var(--red-ink);
     }
@@ -490,7 +995,7 @@
     }
 
     .policy-note {
-      margin: 0.8rem 0 0;
+      margin: 0.85rem 0 0;
       font-size: 0.8125rem;
       color: var(--ink-secondary);
     }
@@ -502,7 +1007,7 @@
       border-inline-start: 4px solid var(--red);
       border-radius: var(--radius-md);
       padding: 0.9rem 1.1rem;
-      margin-block-end: 1.25rem;
+      margin-block-end: 1.15rem;
       color: var(--red-ink);
     }
 
@@ -515,7 +1020,7 @@
     .error-list {
       margin: 0;
       padding-inline-start: 1.25rem;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-family: var(--font-mono);
     }
 
@@ -552,20 +1057,21 @@
     /* Empty Workspace State */
     .empty-state {
       text-align: left;
-      padding: 2rem 1.5rem;
+      padding: 1.65rem 1.4rem;
       border-style: dashed;
       border-color: var(--border-strong);
     }
 
     .empty-state h2 {
-      font-size: 1.05rem;
-      margin-block-end: 0.4rem;
+      font-size: 1.02rem;
+      margin-block-end: 0.35rem;
     }
 
     .empty-state p {
       margin: 0 0 0.9rem;
       color: var(--ink-secondary);
       max-inline-size: 68ch;
+      font-size: 0.9rem;
     }
 
     /* Output Sections */
@@ -603,10 +1109,37 @@
       color: var(--ink-primary);
     }
 
+    /* Plain-English Summary Card */
+    .plain-summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--blue-border);
+      border-inline-start: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 1rem 1.2rem;
+      margin-block-end: 1rem;
+    }
+
+    .plain-summary-card h2 {
+      font-size: 0.96rem;
+      color: var(--blue-ink);
+      margin-block-end: 0.55rem;
+    }
+
+    .plain-summary-list {
+      margin: 0;
+      padding-inline-start: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      color: var(--ink-primary);
+      font-size: 0.9rem;
+    }
+
     /* KPI Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 0.9rem;
       margin-block-end: 1.1rem;
     }
@@ -620,7 +1153,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 0.35rem;
+      gap: 0.3rem;
     }
 
     .kpi-label {
@@ -631,6 +1164,12 @@
       color: var(--ink-secondary);
     }
 
+    .kpi-help {
+      font-size: 0.77rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
     .kpi-value {
       font-family: var(--font-mono);
       font-size: clamp(1.45rem, 2.3vw, 1.85rem);
@@ -639,6 +1178,7 @@
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
       color: var(--ink-primary);
+      margin-block: 0.1rem;
     }
 
     .kpi-value.tone-red {
@@ -703,6 +1243,12 @@
       .charts-grid {
         grid-template-columns: 1fr 1fr;
       }
+    }
+
+    .chart-subtitle {
+      margin: -0.25rem 0 0.7rem;
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
     }
 
     .chart-legend {
@@ -1046,10 +1592,10 @@
     <header class="board-header">
       <div class="board-header-top">
         <div class="board-title-group">
-          <span class="eyebrow">Operations &amp; People Analytics Utility</span>
+          <span class="eyebrow">Offline browser calculator</span>
           <h1>Shift Cost &amp; Absence Calculator</h1>
           <p class="board-subtitle">
-            Calculate shift labour variance in exact pence, Bradford Factor absence scores, and UK 11-hour daily rest turnarounds from standard CSV rosters.
+            Work out shift labour spend, spot repeated short absences (Bradford Factor), and catch short rest gaps under 11 hours. Everything runs locally in your browser with zero data uploaded.
           </p>
         </div>
         <div id="workspace-status" class="status-pill" data-mode="blank">
@@ -1061,205 +1607,499 @@
       <div class="privacy-strip" role="note" aria-label="Privacy notice">
         <span class="privacy-badge">100% Local</span>
         <span>
-          All calculations run strictly in your browser with zero network requests and zero data leaving your device. Use anonymised staff IDs (such as STAFF-01) instead of personal names wherever possible.
+          Your numbers stay on this device with zero uploads, accounts, or tracking. Use anonymised staff IDs (such as STAFF-01) rather than real names wherever you can.
         </span>
       </div>
     </header>
 
-    <main id="main-content">
-      <div class="toolbar" role="region" aria-label="Primary actions">
-        <div class="toolbar-group">
-          <button type="button" id="btn-analyse" class="btn-primary">Analyse CSV data</button>
-          <button type="button" id="btn-synthetic" class="btn-amber">Generate random synthetic demo</button>
+    <details class="guide-card">
+      <summary>New here? How the numbers work (30-second guide)</summary>
+      <div class="disclosure-body">
+        <div class="guide-grid">
+          <div class="guide-item">
+            <p class="guide-item-title">Bradford Factor (Spells x Spells x Days)</p>
+            <p>
+              Measures how disruptive repeated short absences are, not just total days off. Four separate 1-day absences score <code>4 x 4 x 4 = 64</code>, while one 4-day block scores <code>1 x 1 x 4 = 4</code>, because arranging short-notice cover four times is harder than once.
+            </p>
+          </div>
+          <div class="guide-item">
+            <p class="guide-item-title">Absence rate (%)</p>
+            <p>
+              The share of planned working days lost over the period: <code>Days lost / (Team size x Working days)</code>. For example, 10 days lost across 10 staff over 20 working days gives 5.00%.
+            </p>
+          </div>
+          <div class="guide-item">
+            <p class="guide-item-title">11-hour daily rest check</p>
+            <p>
+              Under UK Working Time Regulations, workers normally get at least 11 consecutive hours between finishing one shift and starting the next. Finishing at 22:00 and starting at 07:00 leaves 9 hours, so the tool flags a 2-hour shortfall (overnight shifts crossing midnight are handled automatically).
+            </p>
+          </div>
+          <div class="guide-item">
+            <p class="guide-item-title">Labour cost variance (optional £ rates)</p>
+            <p>
+              Compares what your planned rota should have cost against what you actually paid once overtime and agency cover are added. You supply the hourly pay rates yourself (either as a default rate or per shift row), or leave them blank to check hours, absences, and 11-hour rest gaps without £ figures. All £ maths runs in exact whole pence.
+            </p>
+          </div>
         </div>
-        <div class="toolbar-group">
-          <button type="button" id="btn-clear-top" class="btn-ghost">Clear all</button>
-        </div>
+        <p class="guide-tip">
+          Tip: Start on the Quick check tab to test one score or add shifts one by one, or try the random demo button to explore a complete set of charts and tables.
+        </p>
       </div>
+    </details>
 
-      <section aria-label="CSV data inputs" class="input-grid">
-        <div class="card">
-          <div class="card-header">
-            <label for="shift-csv-input"><strong>Shift &amp; Labour CSV</strong></label>
-            <div>
-              <input type="file" id="shift-file-input" accept=".csv,text/csv" class="visually-hidden">
-              <button type="button" id="btn-upload-shifts" class="btn-secondary btn-sm">Upload shift CSV</button>
-            </div>
+    <main id="main-content">
+      <section class="workspace-tabs-card" aria-label="Enter shift and absence data">
+        <div class="tabs-bar">
+          <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Data entry mode">
+            <button type="button" role="tab" id="tab-quick" class="tab-btn" aria-selected="true" tabindex="0" focusgroupstart>
+              Quick check (no CSV needed)
+            </button>
+            <button type="button" role="tab" id="tab-csv" class="tab-btn" aria-selected="false" tabindex="-1">
+              Paste or upload CSVs (bulk)
+            </button>
           </div>
-          <code class="schema-hint">staff_id,date,start_time,end_time,scheduled_hours,actual_hours,hourly_rate_gbp,overtime_multiplier,agency_cover_hours,agency_rate_gbp</code>
-          <textarea
-            id="shift-csv-input"
-            class="csv-textarea"
-            spellcheck="false"
-            placeholder="Paste shift CSV rows including the header row, or upload a local .csv file. Overnight shifts (end_time earlier than start_time) are supported."
-          ></textarea>
-          <div class="field-meta-row">
-            <span id="shift-line-count">0 shift rows pasted</span>
-            <span>Dates: YYYY-MM-DD or DD/MM/YYYY</span>
+          <div class="tabs-bar-actions">
+            <span id="workspace-counts-badge" class="loaded-badge">0 shifts, 0 absences</span>
+            <button type="button" id="btn-clear-top" class="btn-ghost btn-sm">Clear all</button>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <label for="absence-csv-input"><strong>Absence Spells CSV</strong></label>
-            <div>
-              <input type="file" id="absence-file-input" accept=".csv,text/csv" class="visually-hidden">
-              <button type="button" id="btn-upload-absences" class="btn-secondary btn-sm">Upload absence CSV</button>
+        <div id="panel-quick" role="tabpanel" aria-labelledby="tab-quick">
+          <div class="tab-panel-body">
+            <div class="quick-top-grid">
+              <div class="subcard">
+                <div class="card-header">
+                  <h3>Instant Bradford Factor check</h3>
+                  <span class="eyebrow">1 person, live</span>
+                </div>
+                <p class="section-helper">
+                  Type spells and total days off to see the score immediately, without entering any dates or shift rows.
+                </p>
+                <div class="quick-bf-inputs">
+                  <div class="field">
+                    <label for="quick-bf-spells">Separate absences (spells)</label>
+                    <input
+                      type="number"
+                      id="quick-bf-spells"
+                      min="0"
+                      step="1"
+                      inputmode="numeric"
+                      placeholder="e.g. 4"
+                    >
+                  </div>
+                  <div class="field">
+                    <label for="quick-bf-days">Total days off</label>
+                    <input
+                      type="number"
+                      id="quick-bf-days"
+                      min="0"
+                      step="0.5"
+                      inputmode="decimal"
+                      placeholder="e.g. 4"
+                    >
+                  </div>
+                </div>
+                <div id="quick-bf-output" class="quick-bf-output" aria-live="polite">
+                  <p class="quick-bf-explain">Enter spells and days off above to calculate the Bradford score and review band.</p>
+                </div>
+              </div>
+
+              <div class="subcard subcard-demo">
+                <div>
+                  <h3>Want to see a full example first?</h3>
+                  <p>
+                    Generate randomly created placeholder shifts, absences, and made-up hourly pay rates in your browser to test the charts, 11-hour rest flags, and exports. Nothing real is pre-loaded.
+                  </p>
+                </div>
+                <div class="toolbar-group">
+                  <button type="button" id="btn-synthetic-quick" class="btn-amber">Try with random demo data</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-forms-grid">
+              <div class="subcard">
+                <div class="card-header">
+                  <h3>Add a shift row</h3>
+                  <span class="eyebrow">Auto-updates results</span>
+                </div>
+                <p class="section-helper">
+                  Add shifts one by one to check back-to-back rest gaps and optional labour costs. Overnight shifts (where end is earlier than start) work out of the box.
+                </p>
+
+                <form id="quick-shift-form" novalidate>
+                  <div class="rate-defaults-box" aria-label="Default hourly pay rates">
+                    <p class="rate-defaults-title">Default hourly pay rates (optional)</p>
+                    <p class="rate-defaults-note">
+                      Labour costs only work when you enter hourly pay rates (either per shift or here). Leave them blank if you only want to check absence, Bradford Factor, and 11-hour rest gaps without £ figures.
+                    </p>
+                    <div class="rate-defaults-grid">
+                      <div class="field">
+                        <label for="def-std-rate">Standard £/hr</label>
+                        <input type="number" id="def-std-rate" min="0" step="0.01" inputmode="decimal" placeholder="Blank = hours only" data-error="err-def-std-rate">
+                        <div id="err-def-std-rate" class="error-msg">Enter £0.00 or more, or leave blank.</div>
+                      </div>
+                      <div class="field">
+                        <label for="def-ot-mult">Overtime multiplier</label>
+                        <input type="number" id="def-ot-mult" min="0" step="0.05" inputmode="decimal" placeholder="e.g. 1.5" data-error="err-def-ot-mult">
+                        <div id="err-def-ot-mult" class="error-msg">Enter 0 or more, or leave blank.</div>
+                      </div>
+                      <div class="field">
+                        <label for="def-agency-rate">Agency £/hr</label>
+                        <input type="number" id="def-agency-rate" min="0" step="0.01" inputmode="decimal" placeholder="Blank = £0" data-error="err-def-agency-rate">
+                        <div id="err-def-agency-rate" class="error-msg">Enter £0.00 or more, or leave blank.</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mini-form-grid shift-fields">
+                    <div class="field">
+                      <label for="qs-staff">Staff ID</label>
+                      <input type="text" id="qs-staff" class="mono-text" required pattern=".*\S.*" placeholder="STAFF-01" data-error="err-qs-staff">
+                      <div id="err-qs-staff" class="error-msg">Enter a staff ID.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-date">Date</label>
+                      <input type="date" id="qs-date" required data-error="err-qs-date">
+                      <div id="err-qs-date" class="error-msg">Pick a valid shift date.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-rate">Shift £/hr (optional)</label>
+                      <input type="number" id="qs-rate" min="0" step="0.01" inputmode="decimal" placeholder="Uses default or £0" data-error="err-qs-rate">
+                      <div id="err-qs-rate" class="error-msg">Enter £0.00 or more, or leave blank.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-start">Start time</label>
+                      <input type="time" id="qs-start" required data-error="err-qs-start">
+                      <div id="err-qs-start" class="error-msg">Enter a start time.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-end">End time</label>
+                      <input type="time" id="qs-end" required data-error="err-qs-end">
+                      <div id="err-qs-end" class="error-msg">Enter an end time.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-planned">Planned hrs</label>
+                      <input type="number" id="qs-planned" min="0" step="0.25" inputmode="decimal" required placeholder="8" data-error="err-qs-planned">
+                      <div id="err-qs-planned" class="error-msg">Enter 0 or more.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-worked">Worked hrs</label>
+                      <input type="number" id="qs-worked" min="0" step="0.25" inputmode="decimal" required placeholder="8" data-error="err-qs-worked">
+                      <div id="err-qs-worked" class="error-msg">Enter 0 or more.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-ot">Overtime x (optional)</label>
+                      <input type="number" id="qs-ot" min="0" step="0.05" inputmode="decimal" placeholder="Default or 1.5" data-error="err-qs-ot">
+                      <div id="err-qs-ot" class="error-msg">Enter 0 or more.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-agency-hrs">Agency hrs (optional)</label>
+                      <input type="number" id="qs-agency-hrs" min="0" step="0.25" inputmode="decimal" placeholder="0" data-error="err-qs-agency-hrs">
+                      <div id="err-qs-agency-hrs" class="error-msg">Enter 0 or more.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qs-agency-rate">Agency £/hr (optional)</label>
+                      <input type="number" id="qs-agency-rate" min="0" step="0.01" inputmode="decimal" placeholder="Uses default or £0" data-error="err-qs-agency-rate">
+                      <div id="err-qs-agency-rate" class="error-msg">Enter £0.00 or more.</div>
+                    </div>
+                  </div>
+                  <div class="mini-form-actions">
+                    <button type="submit" class="btn-primary btn-sm">Add shift</button>
+                    <span id="qs-feedback" class="inline-feedback" aria-live="polite"></span>
+                  </div>
+                </form>
+              </div>
+
+              <div class="subcard">
+                <div class="card-header">
+                  <h3>Add an absence spell</h3>
+                  <span class="eyebrow">Auto-updates results</span>
+                </div>
+                <p class="section-helper">
+                  Log one spell at a time. Each entry adds to that person's Bradford score and updates the breakdown below straight away.
+                </p>
+                <form id="quick-absence-form" novalidate>
+                  <div class="mini-form-grid">
+                    <div class="field">
+                      <label for="qa-staff">Staff ID</label>
+                      <input type="text" id="qa-staff" class="mono-text" required pattern=".*\S.*" placeholder="STAFF-01" data-error="err-qa-staff">
+                      <div id="err-qa-staff" class="error-msg">Enter a staff ID.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qa-days">Working days lost</label>
+                      <input type="number" id="qa-days" min="0.25" step="0.25" inputmode="decimal" required placeholder="1" data-error="err-qa-days">
+                      <div id="err-qa-days" class="error-msg">Enter more than 0 days.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qa-start">Start date</label>
+                      <input type="date" id="qa-start" required data-error="err-qa-start">
+                      <div id="err-qa-start" class="error-msg">Pick a start date.</div>
+                    </div>
+                    <div class="field">
+                      <label for="qa-end">End date</label>
+                      <input type="date" id="qa-end" required data-error="err-qa-end">
+                      <div id="err-qa-end" class="error-msg">End date must be on or after start date.</div>
+                    </div>
+                    <div class="field span-2">
+                      <label for="qa-type">Reason type (optional)</label>
+                      <input type="text" id="qa-type" list="absence-type-suggestions" placeholder="e.g. Short-term illness">
+                      <datalist id="absence-type-suggestions">
+                        <option value="Short-term illness"></option>
+                        <option value="Seasonal virus"></option>
+                        <option value="Musculoskeletal"></option>
+                        <option value="Medical appointment"></option>
+                        <option value="Domestic emergency"></option>
+                      </datalist>
+                    </div>
+                  </div>
+                  <div class="mini-form-actions">
+                    <button type="submit" class="btn-primary btn-sm">Add absence</button>
+                    <span id="qa-feedback" class="inline-feedback" aria-live="polite"></span>
+                  </div>
+                </form>
+              </div>
             </div>
           </div>
-          <code class="schema-hint">staff_id,start_date,end_date,working_days_lost,absence_type</code>
-          <textarea
-            id="absence-csv-input"
-            class="csv-textarea"
-            spellcheck="false"
-            placeholder="Paste absence spell CSV rows including the header row, or upload a local .csv file. Each row counts as one distinct absence spell."
-          ></textarea>
-          <div class="field-meta-row">
-            <span id="absence-line-count">0 absence rows pasted</span>
-            <span>One row per distinct absence spell</span>
+        </div>
+
+        <div id="panel-csv" role="tabpanel" aria-labelledby="tab-csv" hidden="until-found">
+          <div class="tab-panel-body">
+            <div class="csv-toolbar" role="region" aria-label="Bulk CSV actions">
+              <div class="toolbar-group">
+                <button type="button" id="btn-analyse" class="btn-primary">Analyse CSV data</button>
+                <button type="button" id="btn-synthetic" class="btn-amber">Try with random demo data</button>
+              </div>
+              <span class="section-helper" style="margin: 0;">Download a blank template to fill in Excel, or paste rows straight in.</span>
+            </div>
+
+            <div class="input-grid">
+              <div class="csv-box-card">
+                <div class="card-header">
+                  <label for="shift-csv-input"><strong>Shift &amp; Labour CSV</strong></label>
+                  <div class="toolbar-group">
+                    <button type="button" id="btn-template-shifts" class="btn-ghost btn-sm">Download blank template (.csv)</button>
+                    <input type="file" id="shift-file-input" accept=".csv,text/csv" class="visually-hidden">
+                    <button type="button" id="btn-upload-shifts" class="btn-secondary btn-sm">Upload CSV</button>
+                  </div>
+                </div>
+                <details class="schema-details">
+                  <summary>Columns needed (7 required, 3 optional)</summary>
+                  <div class="schema-details-body">
+                    <div class="col-pills">
+                      <span class="col-pill">staff_id</span>
+                      <span class="col-pill">date</span>
+                      <span class="col-pill">start_time</span>
+                      <span class="col-pill">end_time</span>
+                      <span class="col-pill">scheduled_hours</span>
+                      <span class="col-pill">actual_hours</span>
+                      <span class="col-pill">hourly_rate_gbp</span>
+                      <span class="col-pill is-optional">overtime_multiplier</span>
+                      <span class="col-pill is-optional">agency_cover_hours</span>
+                      <span class="col-pill is-optional">agency_rate_gbp</span>
+                    </div>
+                    <code class="schema-raw">staff_id,date,start_time,end_time,scheduled_hours,actual_hours,hourly_rate_gbp,overtime_multiplier,agency_cover_hours,agency_rate_gbp</code>
+                    <p style="margin: 0.45rem 0 0;">
+                      Labour spend comes strictly from the hourly pay rates you provide in <code>hourly_rate_gbp</code> (and <code>agency_rate_gbp</code>). Enter <code>0</code> in <code>hourly_rate_gbp</code> if you only want hours and 11-hour rest checks without £ costs.
+                    </p>
+                  </div>
+                </details>
+                <textarea
+                  id="shift-csv-input"
+                  class="csv-textarea"
+                  spellcheck="false"
+                  placeholder="Paste shift CSV rows with the header row, or upload a local .csv file. Overnight shifts (end time earlier than start time) are supported."
+                ></textarea>
+                <div class="field-meta-row">
+                  <span id="shift-line-count">0 shift rows loaded</span>
+                  <span>Dates: YYYY-MM-DD or DD/MM/YYYY</span>
+                </div>
+              </div>
+
+              <div class="csv-box-card">
+                <div class="card-header">
+                  <label for="absence-csv-input"><strong>Absence Spells CSV</strong></label>
+                  <div class="toolbar-group">
+                    <button type="button" id="btn-template-absences" class="btn-ghost btn-sm">Download blank template (.csv)</button>
+                    <input type="file" id="absence-file-input" accept=".csv,text/csv" class="visually-hidden">
+                    <button type="button" id="btn-upload-absences" class="btn-secondary btn-sm">Upload CSV</button>
+                  </div>
+                </div>
+                <details class="schema-details">
+                  <summary>Columns needed (4 required, 1 optional)</summary>
+                  <div class="schema-details-body">
+                    <div class="col-pills">
+                      <span class="col-pill">staff_id</span>
+                      <span class="col-pill">start_date</span>
+                      <span class="col-pill">end_date</span>
+                      <span class="col-pill">working_days_lost</span>
+                      <span class="col-pill is-optional">absence_type</span>
+                    </div>
+                    <code class="schema-raw">staff_id,start_date,end_date,working_days_lost,absence_type</code>
+                  </div>
+                </details>
+                <textarea
+                  id="absence-csv-input"
+                  class="csv-textarea"
+                  spellcheck="false"
+                  placeholder="Paste absence spell rows with the header row, or upload a local .csv file. Put one row per separate absence spell."
+                ></textarea>
+                <div class="field-meta-row">
+                  <span id="absence-line-count">0 absence rows loaded</span>
+                  <span>One row per separate absence spell</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="card policy-card" aria-labelledby="policy-heading">
-        <div class="card-header">
-          <h2 id="policy-heading">Policy &amp; Period Parameters</h2>
-          <button type="button" id="btn-reset-policy" class="btn-ghost btn-sm">Reset defaults</button>
-        </div>
-
-        <form id="policy-form" novalidate>
-          <div class="policy-grid">
-            <div class="field">
-              <label for="param-headcount">Headcount override</label>
-              <span id="hint-headcount" class="hint">Optional: leave blank to auto-detect</span>
-              <input
-                type="number"
-                id="param-headcount"
-                name="headcount"
-                min="1"
-                step="1"
-                inputmode="numeric"
-                aria-describedby="hint-headcount"
-                data-error="err-headcount"
-                placeholder="Auto"
-              >
-              <div id="err-headcount" class="error-msg">Error: Enter a whole number of 1 or higher, or leave blank.</div>
-            </div>
-
-            <div class="field">
-              <label for="param-working-days">Working days in period</label>
-              <span id="hint-working-days" class="hint">Optional: e.g. 22 (month) or 252 (year)</span>
-              <input
-                type="number"
-                id="param-working-days"
-                name="periodWorkingDays"
-                min="1"
-                step="1"
-                inputmode="numeric"
-                aria-describedby="hint-working-days"
-                data-error="err-working-days"
-                placeholder="Auto"
-              >
-              <div id="err-working-days" class="error-msg">Error: Enter a whole number of 1 or higher, or leave blank.</div>
-            </div>
-
-            <div class="field">
-              <label for="param-min-rest">Min daily rest (hours)</label>
-              <span id="hint-min-rest" class="hint">UK WTR standard: 11 hours</span>
-              <input
-                type="number"
-                id="param-min-rest"
-                name="minRestHours"
-                min="0"
-                max="24"
-                step="0.5"
-                value="11"
-                required
-                inputmode="decimal"
-                aria-describedby="hint-min-rest"
-                data-error="err-min-rest"
-              >
-              <div id="err-min-rest" class="error-msg">Error: Enter a number between 0 and 24 hours.</div>
-            </div>
-
-            <div class="field">
-              <label for="param-bradford-monitor">Bradford: Monitor</label>
-              <span id="hint-bradford-monitor" class="hint">Illustrative default: 51</span>
-              <input
-                type="number"
-                id="param-bradford-monitor"
-                name="bradfordMonitor"
-                min="1"
-                step="1"
-                value="51"
-                required
-                inputmode="numeric"
-                aria-describedby="hint-bradford-monitor"
-                data-error="err-bradford-monitor"
-              >
-              <div id="err-bradford-monitor" class="error-msg">Error: Must be a positive integer below Informal threshold.</div>
-            </div>
-
-            <div class="field">
-              <label for="param-bradford-informal">Bradford: Informal review</label>
-              <span id="hint-bradford-informal" class="hint">Illustrative default: 125</span>
-              <input
-                type="number"
-                id="param-bradford-informal"
-                name="bradfordInformal"
-                min="2"
-                step="1"
-                value="125"
-                required
-                inputmode="numeric"
-                aria-describedby="hint-bradford-informal"
-                data-error="err-bradford-informal"
-              >
-              <div id="err-bradford-informal" class="error-msg">Error: Must be greater than Monitor and below Formal threshold.</div>
-            </div>
-
-            <div class="field">
-              <label for="param-bradford-formal">Bradford: Formal review</label>
-              <span id="hint-bradford-formal" class="hint">Illustrative default: 400</span>
-              <input
-                type="number"
-                id="param-bradford-formal"
-                name="bradfordFormal"
-                min="3"
-                step="1"
-                value="400"
-                required
-                inputmode="numeric"
-                aria-describedby="hint-bradford-formal"
-                data-error="err-bradford-formal"
-              >
-              <div id="err-bradford-formal" class="error-msg">Error: Must be greater than the Informal threshold.</div>
-            </div>
+      <details id="policy-details" class="disclosure-card policy-card">
+        <summary id="policy-summary-label">
+          Adjust thresholds &amp; period settings (optional, UK defaults active: 11h rest, Bradford 51 / 125 / 400)
+        </summary>
+        <div class="disclosure-body">
+          <div class="policy-head-row">
+            <p class="section-helper" style="margin: 0;">
+              Leave team size and working days blank to detect them from your shifts, or override them for an exact absence rate.
+            </p>
+            <button type="button" id="btn-reset-policy" class="btn-ghost btn-sm">Reset defaults</button>
           </div>
-          <p class="policy-note">
-            Bradford thresholds are illustrative configurable guidelines only (S x S x D). Always align trigger levels with your organisation policy and statutory reasonable adjustments.
-          </p>
-        </form>
-      </section>
+
+          <form id="policy-form" novalidate>
+            <div class="policy-grid">
+              <div class="field">
+                <label for="param-headcount">Team size (headcount)</label>
+                <span id="hint-headcount" class="hint">Optional: leave blank to auto-detect</span>
+                <input
+                  type="number"
+                  id="param-headcount"
+                  name="headcount"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="hint-headcount"
+                  data-error="err-headcount"
+                  placeholder="Auto"
+                >
+                <div id="err-headcount" class="error-msg">Error: Enter a whole number of 1 or higher, or leave blank.</div>
+              </div>
+
+              <div class="field">
+                <label for="param-working-days">Working days in period</label>
+                <span id="hint-working-days" class="hint">Optional: e.g. 22 (month) or 252 (year)</span>
+                <input
+                  type="number"
+                  id="param-working-days"
+                  name="periodWorkingDays"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="hint-working-days"
+                  data-error="err-working-days"
+                  placeholder="Auto"
+                >
+                <div id="err-working-days" class="error-msg">Error: Enter a whole number of 1 or higher, or leave blank.</div>
+              </div>
+
+              <div class="field">
+                <label for="param-min-rest">Min daily rest (hours)</label>
+                <span id="hint-min-rest" class="hint">UK standard: 11 hours</span>
+                <input
+                  type="number"
+                  id="param-min-rest"
+                  name="minRestHours"
+                  min="0"
+                  max="24"
+                  step="0.5"
+                  value="11"
+                  required
+                  inputmode="decimal"
+                  aria-describedby="hint-min-rest"
+                  data-error="err-min-rest"
+                >
+                <div id="err-min-rest" class="error-msg">Error: Enter a number between 0 and 24 hours.</div>
+              </div>
+
+              <div class="field">
+                <label for="param-bradford-monitor">Bradford: Monitor</label>
+                <span id="hint-bradford-monitor" class="hint">Illustrative default: 51</span>
+                <input
+                  type="number"
+                  id="param-bradford-monitor"
+                  name="bradfordMonitor"
+                  min="1"
+                  step="1"
+                  value="51"
+                  required
+                  inputmode="numeric"
+                  aria-describedby="hint-bradford-monitor"
+                  data-error="err-bradford-monitor"
+                >
+                <div id="err-bradford-monitor" class="error-msg">Error: Must be a positive integer below Informal threshold.</div>
+              </div>
+
+              <div class="field">
+                <label for="param-bradford-informal">Bradford: Informal review</label>
+                <span id="hint-bradford-informal" class="hint">Illustrative default: 125</span>
+                <input
+                  type="number"
+                  id="param-bradford-informal"
+                  name="bradfordInformal"
+                  min="2"
+                  step="1"
+                  value="125"
+                  required
+                  inputmode="numeric"
+                  aria-describedby="hint-bradford-informal"
+                  data-error="err-bradford-informal"
+                >
+                <div id="err-bradford-informal" class="error-msg">Error: Must be greater than Monitor and below Formal threshold.</div>
+              </div>
+
+              <div class="field">
+                <label for="param-bradford-formal">Bradford: Formal review</label>
+                <span id="hint-bradford-formal" class="hint">Illustrative default: 400</span>
+                <input
+                  type="number"
+                  id="param-bradford-formal"
+                  name="bradfordFormal"
+                  min="3"
+                  step="1"
+                  value="400"
+                  required
+                  inputmode="numeric"
+                  aria-describedby="hint-bradford-formal"
+                  data-error="err-bradford-formal"
+                >
+                <div id="err-bradford-formal" class="error-msg">Error: Must be greater than the Informal threshold.</div>
+              </div>
+            </div>
+            <p class="policy-note">
+              Bradford thresholds are illustrative guidelines only (Spells x Spells x Days). Always match trigger levels to your own organisation's policy and statutory reasonable adjustments.
+            </p>
+          </form>
+        </div>
+      </details>
 
       <div id="validation-error-panel" class="error-panel" role="alert" hidden>
-        <h2>CSV validation issues found</h2>
+        <h2>Check these data issues</h2>
         <ul id="validation-error-list" class="error-list"></ul>
       </div>
 
       <section id="empty-state" class="card empty-state" aria-label="Empty workspace">
-        <h2>Workspace ready for local CSV analysis</h2>
+        <h2>Ready when you are</h2>
         <p>
-          No data is pre-loaded. Paste or upload your own Shift CSV, Absence CSV, or both, then select <strong>Analyse CSV data</strong>. To inspect charts, rest-gap flags, and export formats without preparing a file first, select <strong>Generate random synthetic demo</strong>.
+          Nothing is pre-loaded. Add a shift or absence row above, switch to the bulk CSV tab to upload a spreadsheet export, or load random demo data to see how the full breakdown looks.
         </p>
-        <button type="button" id="btn-synthetic-empty" class="btn-amber">Generate random synthetic demo</button>
+        <button type="button" id="btn-synthetic-empty" class="btn-amber">Try with random demo data</button>
       </section>
 
       <section id="results-section" class="results-section" aria-label="Analysis results" hidden>
         <div id="synthetic-banner" class="synthetic-banner" role="status" hidden>
-          <div class="synthetic-banner-title">Synthetic Demonstration Data Active</div>
+          <div class="synthetic-banner-title">Random synthetic demo data active</div>
           <p>
-            Random synthetic shift and absence data generated in your browser for demonstration only (not real workplace records). Click Clear and paste or upload your own CSVs for an accurate breakdown.
+            Uses randomly generated placeholder shifts, absences, and made-up hourly pay rates for demonstration only (not real workplace or pay records). Clear it and enter or upload your own data for an accurate breakdown.
           </p>
         </div>
 
@@ -1272,27 +2112,44 @@
           </div>
         </div>
 
-        <div class="kpi-grid" aria-label="Key operational indicators">
+        <article id="plain-summary-card" class="plain-summary-card" aria-labelledby="plain-summary-heading">
+          <h2 id="plain-summary-heading">Plain-English summary</h2>
+          <ul id="plain-summary-list" class="plain-summary-list"></ul>
+        </article>
+
+        <div class="kpi-grid" aria-label="Key figures">
           <article class="kpi-card">
-            <span class="kpi-label">Absence Rate</span>
+            <div>
+              <span class="kpi-label">Absence rate</span>
+              <div class="kpi-help">Share of planned working days lost</div>
+            </div>
             <span id="kpi-absence-rate" class="kpi-value">0.00%</span>
             <span id="kpi-absence-sub" class="kpi-sub">No working days calculated</span>
           </article>
 
           <article class="kpi-card">
-            <span class="kpi-label">Total Days Lost</span>
+            <div>
+              <span class="kpi-label">Total days lost</span>
+              <div class="kpi-help">Working days missed across all spells</div>
+            </div>
             <span id="kpi-days-lost" class="kpi-value">0</span>
             <span id="kpi-days-sub" class="kpi-sub">0 spells across 0 staff</span>
           </article>
 
           <article class="kpi-card">
-            <span id="kpi-rest-label" class="kpi-label">11h Rest-Gap Flags</span>
+            <div>
+              <span id="kpi-rest-label" class="kpi-label">11h rest-gap flags</span>
+              <div class="kpi-help">Back-to-back shifts with too little rest</div>
+            </div>
             <span id="kpi-rest-flags" class="kpi-value">0</span>
             <span id="kpi-rest-sub" class="kpi-sub">No shift turnarounds checked</span>
           </article>
 
           <article class="kpi-card">
-            <span class="kpi-label">Total Labour Cost</span>
+            <div>
+              <span class="kpi-label">Total labour cost</span>
+              <div id="kpi-labour-help" class="kpi-help">Actual pay from your entered hourly rates</div>
+            </div>
             <span id="kpi-labour-cost" class="kpi-value">£0.00</span>
             <span id="kpi-labour-sub" class="kpi-sub">
               <span id="kpi-variance-badge" class="variance-tag neutral">Variance £0.00</span>
@@ -1300,12 +2157,15 @@
           </article>
         </div>
 
-        <div class="charts-grid" aria-label="Visual operational breakdowns">
+        <div class="charts-grid" aria-label="Charts">
           <article class="card">
             <div class="card-header">
-              <h2>Top Bradford Factor Scores</h2>
+              <h2>Top Bradford Factor scores</h2>
               <span class="eyebrow">Illustrative bands</span>
             </div>
+            <p class="chart-subtitle">
+              Higher bars point to more frequent short absences (Spells x Spells x Days). Dashed lines mark your review thresholds.
+            </p>
             <div class="chart-legend" aria-hidden="true">
               <span class="legend-item"><span class="legend-swatch" style="background: var(--green);"></span>Low</span>
               <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>Monitor</span>
@@ -1317,23 +2177,26 @@
 
           <article class="card">
             <div class="card-header">
-              <h2>Labour Cost Breakdown (GBP)</h2>
-              <span class="eyebrow">Exact integer pence</span>
+              <h2>Labour cost breakdown (GBP)</h2>
+              <span class="eyebrow">Exact whole pence</span>
             </div>
+            <p id="cost-rate-footnote" class="cost-rate-footnote">
+              Calculated from the hourly pay rates in your shift rows. Leave rates blank for hours-only tracking.
+            </p>
             <div class="chart-legend" aria-hidden="true">
-              <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>Scheduled / Regular</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>Planned / Regular</span>
               <span class="legend-item"><span class="legend-swatch" style="background: var(--amber);"></span>Overtime</span>
               <span class="legend-item"><span class="legend-swatch" style="background: var(--red);"></span>Agency cover</span>
             </div>
             <div id="cost-chart-stage" class="chart-stage"></div>
             <div class="cost-breakdown-grid" aria-label="Labour cost component summary">
               <div class="cost-cell">
-                <span class="cost-cell-label">Scheduled</span>
+                <span class="cost-cell-label">Planned rota</span>
                 <span id="cost-val-scheduled" class="cost-cell-value">£0.00</span>
                 <span id="cost-hrs-scheduled" class="cost-cell-hours">0h</span>
               </div>
               <div class="cost-cell">
-                <span class="cost-cell-label">Regular actual</span>
+                <span class="cost-cell-label">Regular pay</span>
                 <span id="cost-val-regular" class="cost-cell-value">£0.00</span>
                 <span id="cost-hrs-regular" class="cost-cell-hours">0h</span>
               </div>
@@ -1354,13 +2217,13 @@
         <div class="tables-stack">
           <article class="card">
             <div class="card-header">
-              <h2 id="bradford-table-heading">Bradford Factor Breakdown by Staff ID</h2>
+              <h2 id="bradford-table-heading">Bradford Factor breakdown by staff ID</h2>
             </div>
             <p id="bradford-table-note" class="table-card-note">
-              Sorted descending by Bradford score (S x S x D). Thresholds are configurable illustrative bands.
+              Highest scores sit at the top so repeated short absences stand out first.
             </p>
             <div id="bradford-empty-msg" class="table-empty-msg" hidden>
-              No absence spells recorded in the current analysis.
+              No absence spells logged in this analysis.
             </div>
             <div id="bradford-table-region" tabindex="0" role="region" aria-labelledby="bradford-table-caption" class="table-wrapper">
               <table id="bradford-table" class="data-table">
@@ -1382,10 +2245,10 @@
 
           <article class="card">
             <div class="card-header">
-              <h2 id="rest-table-heading">Short-Turnaround Rest-Gap Flags (&lt; 11h)</h2>
+              <h2 id="rest-table-heading">Short-turnaround rest-gap flags (&lt; 11h)</h2>
             </div>
             <p id="rest-table-note" class="table-card-note">
-              Flags consecutive shifts per staff ID with less than the configured daily rest standard, including overnight shifts crossing midnight.
+              Lists back-to-back shifts for the same staff ID with less than your minimum daily rest gap, including overnight shifts crossing midnight.
             </p>
             <div id="rest-empty-msg" class="table-empty-msg" hidden></div>
             <div id="rest-table-region" tabindex="0" role="region" aria-labelledby="rest-table-caption" class="table-wrapper">
@@ -1409,7 +2272,7 @@
     </main>
 
     <footer class="footer-note">
-      <span>Offline operational calculator: integer-pence GBP arithmetic, zero external dependencies, zero data transmission.</span>
+      <span>Runs offline in your browser: exact whole-pence GBP maths, zero external libraries, nothing uploaded.</span>
       <span>UK Working Time Regulations daily rest reference: 11 consecutive hours in each 24-hour period.</span>
     </footer>
   </div>
@@ -1425,13 +2288,52 @@
       if (!Engine) return;
 
       /* DOM references */
+      var tabQuick = document.getElementById('tab-quick');
+      var tabCsv = document.getElementById('tab-csv');
+      var panelQuick = document.getElementById('panel-quick');
+      var panelCsv = document.getElementById('panel-csv');
+      var tabs = [tabQuick, tabCsv];
+      var panels = [panelQuick, panelCsv];
+
+      var quickBfSpells = document.getElementById('quick-bf-spells');
+      var quickBfDays = document.getElementById('quick-bf-days');
+      var quickBfOutput = document.getElementById('quick-bf-output');
+
+      var defStdRate = document.getElementById('def-std-rate');
+      var defOtMult = document.getElementById('def-ot-mult');
+      var defAgencyRate = document.getElementById('def-agency-rate');
+
+      var quickShiftForm = document.getElementById('quick-shift-form');
+      var qsStaff = document.getElementById('qs-staff');
+      var qsDate = document.getElementById('qs-date');
+      var qsStart = document.getElementById('qs-start');
+      var qsEnd = document.getElementById('qs-end');
+      var qsPlanned = document.getElementById('qs-planned');
+      var qsWorked = document.getElementById('qs-worked');
+      var qsRate = document.getElementById('qs-rate');
+      var qsOt = document.getElementById('qs-ot');
+      var qsAgencyHrs = document.getElementById('qs-agency-hrs');
+      var qsAgencyRate = document.getElementById('qs-agency-rate');
+      var qsFeedback = document.getElementById('qs-feedback');
+
+      var quickAbsenceForm = document.getElementById('quick-absence-form');
+      var qaStaff = document.getElementById('qa-staff');
+      var qaStart = document.getElementById('qa-start');
+      var qaEnd = document.getElementById('qa-end');
+      var qaDays = document.getElementById('qa-days');
+      var qaType = document.getElementById('qa-type');
+      var qaFeedback = document.getElementById('qa-feedback');
+
       var shiftInput = document.getElementById('shift-csv-input');
       var absenceInput = document.getElementById('absence-csv-input');
       var shiftFileInput = document.getElementById('shift-file-input');
       var absenceFileInput = document.getElementById('absence-file-input');
       var shiftLineCount = document.getElementById('shift-line-count');
       var absenceLineCount = document.getElementById('absence-line-count');
+      var workspaceCountsBadge = document.getElementById('workspace-counts-badge');
 
+      var policyDetails = document.getElementById('policy-details');
+      var policySummaryLabel = document.getElementById('policy-summary-label');
       var policyForm = document.getElementById('policy-form');
       var paramHeadcount = document.getElementById('param-headcount');
       var paramWorkingDays = document.getElementById('param-working-days');
@@ -1448,6 +2350,7 @@
       var resultsSection = document.getElementById('results-section');
       var syntheticBanner = document.getElementById('synthetic-banner');
       var resultsMeta = document.getElementById('results-meta');
+      var plainSummaryList = document.getElementById('plain-summary-list');
       var announcer = document.getElementById('live-announcer');
 
       var kpiAbsenceRate = document.getElementById('kpi-absence-rate');
@@ -1458,10 +2361,12 @@
       var kpiRestFlags = document.getElementById('kpi-rest-flags');
       var kpiRestSub = document.getElementById('kpi-rest-sub');
       var kpiLabourCost = document.getElementById('kpi-labour-cost');
+      var kpiLabourHelp = document.getElementById('kpi-labour-help');
       var kpiLabourSub = document.getElementById('kpi-labour-sub');
 
       var bradfordChartStage = document.getElementById('bradford-chart-stage');
       var costChartStage = document.getElementById('cost-chart-stage');
+      var costRateFootnote = document.getElementById('cost-rate-footnote');
       var costValScheduled = document.getElementById('cost-val-scheduled');
       var costHrsScheduled = document.getElementById('cost-hrs-scheduled');
       var costValRegular = document.getElementById('cost-val-regular');
@@ -1481,10 +2386,58 @@
       var restTableRegion = document.getElementById('rest-table-region');
       var restTbody = document.getElementById('rest-tbody');
 
+      var SHIFT_TEMPLATE_HEADER =
+        'staff_id,date,start_time,end_time,scheduled_hours,actual_hours,hourly_rate_gbp,overtime_multiplier,agency_cover_hours,agency_rate_gbp';
+      var ABSENCE_TEMPLATE_HEADER =
+        'staff_id,start_date,end_date,working_days_lost,absence_type';
+
       var state = {
-        isSynthetic: false,
+        inputIsSynthetic: false,
         lastAnalysis: null,
+        lastRateSummary: null,
+        qsPlannedEdited: false,
+        qsWorkedEdited: false,
+        qaDaysEdited: false,
       };
+
+      /* --------------------------------------------------------------------
+       * Accessible Tabbed Interface (Selection Follows Focus + Find-in-Page)
+       * -------------------------------------------------------------------- */
+      function selectTab(targetTab, moveFocus) {
+        for (var i = 0; i < tabs.length; i++) {
+          var isSelected = tabs[i] === targetTab;
+          tabs[i].setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          tabs[i].setAttribute('tabindex', isSelected ? '0' : '-1');
+          tabs[i].toggleAttribute('focusgroupstart', isSelected);
+          panels[i].hidden = isSelected ? false : 'until-found';
+        }
+        if (moveFocus) {
+          targetTab.focus();
+        }
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          selectTab(tab, false);
+        });
+        tab.addEventListener('keydown', function (e) {
+          var nextIdx = null;
+          if (e.key === 'ArrowRight') nextIdx = (index + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (index - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx !== null) {
+            e.preventDefault();
+            selectTab(tabs[nextIdx], true);
+          }
+        });
+      });
+
+      panels.forEach(function (panel, index) {
+        panel.addEventListener('beforematch', function () {
+          selectTab(tabs[index], false);
+        });
+      });
 
       /* --------------------------------------------------------------------
        * Accessible Live Announcements & :user-invalid ARIA Synchronisation
@@ -1528,13 +2481,21 @@
         }
       }
 
+      function validateQuickAbsenceDates() {
+        qaEnd.setCustomValidity('');
+        if (qaStart.value && qaEnd.value && qaEnd.value < qaStart.value) {
+          qaEnd.setCustomValidity('End date must be on or after start date.');
+        }
+      }
+
       var supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
       var dirtyFields = new WeakMap();
       var flaggedFields = new WeakSet();
 
       function syncFieldAria(el, announceIfError) {
         if (!el || !el.matches || !el.matches('input, select, textarea')) return;
-        validateCrossFieldThresholds();
+        if (el.form === policyForm) validateCrossFieldThresholds();
+        if (el.form === quickAbsenceForm) validateQuickAbsenceDates();
 
         var isInvalid;
         if (supportsUserInvalid) {
@@ -1564,45 +2525,100 @@
         }
       }
 
-      policyForm.querySelectorAll('input').forEach(function (input) {
-        input.setAttribute('aria-invalid', 'false');
-      });
-
-      policyForm.addEventListener('blur', function (e) {
-        var target = e.target;
-        var meta = dirtyFields.get(target) || { hasInteracted: false, hasBlurred: false };
-        meta.hasBlurred = true;
-        dirtyFields.set(target, meta);
-        syncFieldAria(target, true);
-      }, true);
-
-      policyForm.addEventListener('input', function (e) {
-        var target = e.target;
-        var meta = dirtyFields.get(target) || { hasInteracted: false, hasBlurred: false };
-        meta.hasInteracted = true;
-        dirtyFields.set(target, meta);
-        validateCrossFieldThresholds();
-        [paramMonitor, paramInformal, paramFormal].forEach(function (el) {
-          if (el.hasAttribute('aria-invalid')) syncFieldAria(el, false);
+      function bindAccessibleFormValidation(formEl, onValidInput) {
+        formEl.querySelectorAll('input').forEach(function (input) {
+          input.setAttribute('aria-invalid', 'false');
         });
-        syncFieldAria(target, false);
+
+        formEl.addEventListener('blur', function (e) {
+          var target = e.target;
+          var meta = dirtyFields.get(target) || { hasInteracted: false, hasBlurred: false };
+          meta.hasBlurred = true;
+          dirtyFields.set(target, meta);
+          syncFieldAria(target, true);
+        }, true);
+
+        formEl.addEventListener('input', function (e) {
+          var target = e.target;
+          var meta = dirtyFields.get(target) || { hasInteracted: false, hasBlurred: false };
+          meta.hasInteracted = true;
+          dirtyFields.set(target, meta);
+          if (formEl === policyForm) {
+            validateCrossFieldThresholds();
+            [paramMonitor, paramInformal, paramFormal].forEach(function (el) {
+              if (el.hasAttribute('aria-invalid')) syncFieldAria(el, false);
+            });
+          } else if (formEl === quickAbsenceForm) {
+            validateQuickAbsenceDates();
+            if (qaEnd.hasAttribute('aria-invalid')) syncFieldAria(qaEnd, false);
+          }
+          syncFieldAria(target, false);
+          if (onValidInput) onValidInput(e);
+        });
+
+        formEl.addEventListener('change', function (e) {
+          syncFieldAria(e.target, true);
+        }, true);
+
+        formEl.addEventListener('invalid', function (e) {
+          dirtyFields.set(e.target, { hasInteracted: true, hasBlurred: true });
+          syncFieldAria(e.target, false);
+        }, true);
+      }
+
+      function clearFormValidationState(formEl) {
+        formEl.querySelectorAll('input').forEach(function (el) {
+          el.setCustomValidity('');
+          el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+          dirtyFields.delete(el);
+          flaggedFields.delete(el);
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+        });
+      }
+
+      function validateFormAndFocus(formEl) {
+        if (formEl === policyForm) validateCrossFieldThresholds();
+        if (formEl === quickAbsenceForm) validateQuickAbsenceDates();
+        if (formEl.checkValidity()) return true;
+
+        formEl.querySelectorAll('input').forEach(function (el) {
+          if (!el.validity.valid) {
+            dirtyFields.set(el, { hasInteracted: true, hasBlurred: true });
+            el.classList.add('user-invalid-fallback');
+          }
+          syncFieldAria(el, false);
+        });
+        if (formEl === policyForm) {
+          policyDetails.open = true;
+        }
+        var firstInvalid = formEl.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return false;
+      }
+
+      bindAccessibleFormValidation(policyForm, function () {
+        updatePolicySummaryLabel();
+        renderQuickBradford();
         if (state.lastAnalysis && policyForm.checkValidity()) {
           runAnalysis({ silent: true });
         }
       });
-
-      policyForm.addEventListener('change', function (e) {
-        syncFieldAria(e.target, true);
-      }, true);
-
-      policyForm.addEventListener('invalid', function (e) {
-        dirtyFields.set(e.target, { hasInteracted: true, hasBlurred: true });
-        syncFieldAria(e.target, false);
-      }, true);
+      bindAccessibleFormValidation(quickShiftForm);
+      bindAccessibleFormValidation(quickAbsenceForm);
 
       /* --------------------------------------------------------------------
-       * UI Helpers
+       * UI Helpers & Airtight Synthetic Banner Sync
        * -------------------------------------------------------------------- */
+      function syncSyntheticBanner() {
+        var isActiveSynthetic = Boolean(
+          state.lastAnalysis &&
+          state.lastAnalysis.meta &&
+          state.lastAnalysis.meta.isSynthetic
+        );
+        syntheticBanner.hidden = !isActiveSynthetic;
+      }
+
       function countDataLines(text) {
         var lines = String(text || '')
           .split(/\r?\n/)
@@ -1614,8 +2630,11 @@
       function updateLineCounters() {
         var sCount = countDataLines(shiftInput.value);
         var aCount = countDataLines(absenceInput.value);
-        shiftLineCount.textContent = sCount + (sCount === 1 ? ' shift row pasted' : ' shift rows pasted');
-        absenceLineCount.textContent = aCount + (aCount === 1 ? ' absence row pasted' : ' absence rows pasted');
+        shiftLineCount.textContent = sCount + (sCount === 1 ? ' shift row loaded' : ' shift rows loaded');
+        absenceLineCount.textContent = aCount + (aCount === 1 ? ' absence row loaded' : ' absence rows loaded');
+        workspaceCountsBadge.textContent =
+          sCount + (sCount === 1 ? ' shift, ' : ' shifts, ') +
+          aCount + (aCount === 1 ? ' absence' : ' absences');
       }
 
       function setWorkspaceMode(mode, label) {
@@ -1626,6 +2645,55 @@
       function formatHours(val) {
         var num = Number(val || 0);
         return (Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '')) + 'h';
+      }
+
+      function formatNumberClean(val) {
+        var num = Number(val || 0);
+        return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '');
+      }
+
+      function pluralise(count, singular, plural) {
+        return count + ' ' + (count === 1 ? singular : plural);
+      }
+
+      function getCurrentThresholds() {
+        var mon = Number(paramMonitor.value);
+        var inf = Number(paramInformal.value);
+        var frm = Number(paramFormal.value);
+        return {
+          monitor: Number.isFinite(mon) && mon > 0 ? mon : Engine.DEFAULT_BRADFORD_THRESHOLDS.monitor,
+          informal: Number.isFinite(inf) && inf > 0 ? inf : Engine.DEFAULT_BRADFORD_THRESHOLDS.informal,
+          formal: Number.isFinite(frm) && frm > 0 ? frm : Engine.DEFAULT_BRADFORD_THRESHOLDS.formal,
+        };
+      }
+
+      function classifyBradfordScore(score, thresholds) {
+        if (score >= thresholds.formal) return { band: 'Formal review', bandKey: 'formal' };
+        if (score >= thresholds.informal) return { band: 'Informal review', bandKey: 'informal' };
+        if (score >= thresholds.monitor) return { band: 'Monitor', bandKey: 'monitor' };
+        return { band: 'Low', bandKey: 'low' };
+      }
+
+      function updatePolicySummaryLabel() {
+        var restVal = Number(paramMinRest.value);
+        var restStr = Number.isFinite(restVal) && restVal >= 0 ? formatHours(restVal) : '11h';
+        var t = getCurrentThresholds();
+        var isDefault =
+          restVal === Engine.DEFAULT_MIN_REST_HOURS &&
+          t.monitor === Engine.DEFAULT_BRADFORD_THRESHOLDS.monitor &&
+          t.informal === Engine.DEFAULT_BRADFORD_THRESHOLDS.informal &&
+          t.formal === Engine.DEFAULT_BRADFORD_THRESHOLDS.formal &&
+          paramHeadcount.value.trim() === '' &&
+          paramWorkingDays.value.trim() === '';
+
+        var prefix = isDefault ? 'optional, UK defaults active: ' : 'optional, custom active: ';
+        policySummaryLabel.textContent =
+          'Adjust thresholds & period settings (' +
+          prefix +
+          restStr +
+          ' rest, Bradford ' +
+          t.monitor + ' / ' + t.informal + ' / ' + t.formal +
+          ')';
       }
 
       function showErrors(errors) {
@@ -1650,20 +2718,9 @@
       }
 
       function readPolicyInputs() {
-        validateCrossFieldThresholds();
-        if (!policyForm.checkValidity()) {
-          policyForm.querySelectorAll('input').forEach(function (el) {
-            if (!el.validity.valid) {
-              dirtyFields.set(el, { hasInteracted: true, hasBlurred: true });
-              el.classList.add('user-invalid-fallback');
-            }
-            syncFieldAria(el, false);
-          });
-          var firstInvalid = policyForm.querySelector(':invalid');
-          if (firstInvalid) firstInvalid.focus();
+        if (!validateFormAndFocus(policyForm)) {
           return null;
         }
-
         return {
           headcount: paramHeadcount.value.trim() !== '' ? Number(paramHeadcount.value) : undefined,
           periodWorkingDays: paramWorkingDays.value.trim() !== '' ? Number(paramWorkingDays.value) : undefined,
@@ -1674,6 +2731,462 @@
             formal: Number(paramFormal.value),
           },
         };
+      }
+
+      /* --------------------------------------------------------------------
+       * Quick Check: Live Single-Person Bradford Calculator
+       * -------------------------------------------------------------------- */
+      function renderQuickBradford() {
+        quickBfOutput.textContent = '';
+        var rawSpells = quickBfSpells.value.trim();
+        var rawDays = quickBfDays.value.trim();
+
+        if (rawSpells === '' && rawDays === '') {
+          var blankP = document.createElement('p');
+          blankP.className = 'quick-bf-explain';
+          blankP.textContent = 'Enter spells and days off above to calculate the Bradford score and review band.';
+          quickBfOutput.appendChild(blankP);
+          return;
+        }
+
+        var spells = Number(rawSpells);
+        var days = Number(rawDays);
+
+        if (rawSpells === '' || rawDays === '') {
+          var halfP = document.createElement('p');
+          halfP.className = 'quick-bf-explain';
+          halfP.textContent = 'Enter both separate absences and total days off to see the score.';
+          quickBfOutput.appendChild(halfP);
+          return;
+        }
+
+        if (!Number.isFinite(spells) || !Number.isInteger(spells) || spells < 0 || !Number.isFinite(days) || days < 0) {
+          var errP = document.createElement('p');
+          errP.className = 'quick-bf-explain';
+          errP.style.color = 'var(--red-ink)';
+          errP.textContent = 'Use a whole number of spells (0 or more) and days off of 0 or more.';
+          quickBfOutput.appendChild(errP);
+          return;
+        }
+
+        var daysScaled = Math.round(days * 100);
+        var score = (spells * spells * daysScaled) / 100;
+        var thresholds = getCurrentThresholds();
+        var cls = classifyBradfordScore(score, thresholds);
+
+        var row = document.createElement('div');
+        row.className = 'quick-bf-score-row';
+
+        var numEl = document.createElement('span');
+        numEl.className = 'quick-bf-number';
+        numEl.textContent = formatNumberClean(score);
+        row.appendChild(numEl);
+
+        var badge = document.createElement('span');
+        badge.className = 'band-badge band-' + cls.bandKey;
+        badge.textContent = cls.band;
+        row.appendChild(badge);
+
+        var formula = document.createElement('span');
+        formula.className = 'quick-bf-formula';
+        formula.textContent = '(' + spells + ' x ' + spells + ' x ' + formatNumberClean(days) + ')';
+        row.appendChild(formula);
+
+        quickBfOutput.appendChild(row);
+
+        var explain = document.createElement('p');
+        explain.className = 'quick-bf-explain';
+        if (spells === 0 || days === 0) {
+          explain.textContent = 'No days lost or no spells recorded, so the Bradford score is 0.';
+        } else if (spells === 1) {
+          explain.textContent =
+            'One continuous block of ' +
+            formatNumberClean(days) + (days === 1 ? ' day' : ' days') +
+            ' keeps the score at ' + formatNumberClean(score) +
+            ', the lowest possible for that time off.';
+        } else {
+          var multiplier = spells * spells;
+          explain.textContent =
+            'One continuous block of ' +
+            formatNumberClean(days) + (days === 1 ? ' day' : ' days') +
+            ' would score ' + formatNumberClean(days) +
+            ' (1 x 1 x ' + formatNumberClean(days) + '), so ' +
+            spells + ' separate spells pushes the score ' + multiplier + ' times higher.';
+        }
+        quickBfOutput.appendChild(explain);
+      }
+
+      quickBfSpells.addEventListener('input', renderQuickBradford);
+      quickBfDays.addEventListener('input', renderQuickBradford);
+
+      /* --------------------------------------------------------------------
+       * Quick Check: Shift & Absence Row Adders
+       * -------------------------------------------------------------------- */
+      function computeClockDurationHours(startStr, endStr) {
+        if (!startStr || !endStr) return null;
+        var sp = startStr.split(':');
+        var ep = endStr.split(':');
+        if (sp.length < 2 || ep.length < 2) return null;
+        var startMin = parseInt(sp[0], 10) * 60 + parseInt(sp[1], 10);
+        var endMin = parseInt(ep[0], 10) * 60 + parseInt(ep[1], 10);
+        if (!Number.isFinite(startMin) || !Number.isFinite(endMin)) return null;
+        var diffMin = endMin - startMin;
+        if (diffMin <= 0) diffMin += 1440;
+        return Math.round((diffMin / 60) * 100) / 100;
+      }
+
+      function maybeSuggestShiftHours() {
+        var hrs = computeClockDurationHours(qsStart.value, qsEnd.value);
+        if (hrs === null) return;
+        if (!state.qsPlannedEdited) {
+          qsPlanned.value = formatNumberClean(hrs);
+        }
+        if (!state.qsWorkedEdited) {
+          qsWorked.value = formatNumberClean(hrs);
+        }
+      }
+
+      function syncDefaultRatePlaceholders() {
+        var stdVal = defStdRate.value.trim();
+        var otVal = defOtMult.value.trim();
+        var agVal = defAgencyRate.value.trim();
+        qsRate.placeholder = stdVal !== '' ? 'Default: £' + stdVal : 'Blank = £0 / hours only';
+        qsOt.placeholder = otVal !== '' ? 'Default: ' + otVal + 'x' : 'Default: 1.5x';
+        qsAgencyRate.placeholder = agVal !== '' ? 'Default: £' + agVal : 'Blank = £0';
+      }
+
+      defStdRate.addEventListener('input', syncDefaultRatePlaceholders);
+      defOtMult.addEventListener('input', syncDefaultRatePlaceholders);
+      defAgencyRate.addEventListener('input', syncDefaultRatePlaceholders);
+
+      qsStart.addEventListener('change', maybeSuggestShiftHours);
+      qsEnd.addEventListener('change', maybeSuggestShiftHours);
+      qsPlanned.addEventListener('input', function () { state.qsPlannedEdited = qsPlanned.value.trim() !== ''; });
+      qsWorked.addEventListener('input', function () { state.qsWorkedEdited = qsWorked.value.trim() !== ''; });
+
+      function maybeSuggestAbsenceEndAndDays() {
+        if (qaStart.value && !qaEnd.value) {
+          qaEnd.value = qaStart.value;
+        }
+        validateQuickAbsenceDates();
+        if (qaStart.value && qaEnd.value && qaEnd.value >= qaStart.value && !state.qaDaysEdited) {
+          var sParts = qaStart.value.split('-').map(Number);
+          var eParts = qaEnd.value.split('-').map(Number);
+          var sMs = Date.UTC(sParts[0], sParts[1] - 1, sParts[2]);
+          var eMs = Date.UTC(eParts[0], eParts[1] - 1, eParts[2]);
+          var inclusiveDays = Math.round((eMs - sMs) / 86400000) + 1;
+          if (inclusiveDays >= 1) {
+            qaDays.value = String(inclusiveDays);
+          }
+        }
+      }
+
+      qaStart.addEventListener('change', maybeSuggestAbsenceEndAndDays);
+      qaEnd.addEventListener('change', maybeSuggestAbsenceEndAndDays);
+      qaDays.addEventListener('input', function () { state.qaDaysEdited = qaDays.value.trim() !== ''; });
+
+      quickShiftForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        qsFeedback.className = 'inline-feedback';
+        qsFeedback.textContent = '';
+
+        if (!validateFormAndFocus(quickShiftForm)) {
+          announceStatus('Check highlighted shift fields before adding.');
+          return;
+        }
+
+        var existingText = shiftInput.value.trim();
+        var existingRows = [];
+        if (existingText !== '') {
+          var parsedExisting = Engine.parseShiftCSV(existingText);
+          if (parsedExisting.errors.length > 0) {
+            showErrors(parsedExisting.errors.map(function (err) {
+              return { source: 'Shift CSV', row: err.row, field: err.field, message: err.message };
+            }));
+            qsFeedback.className = 'inline-feedback is-error';
+            qsFeedback.textContent = 'Fix or clear existing Shift CSV errors before adding rows.';
+            announceStatus('Existing Shift CSV has errors. Fix or clear it first.');
+            return;
+          }
+          existingRows = parsedExisting.rows;
+        }
+
+        var rawStdRate = qsRate.value.trim() !== '' ? qsRate.value.trim() : defStdRate.value.trim();
+        var rawOt = qsOt.value.trim() !== '' ? qsOt.value.trim() : defOtMult.value.trim();
+        var rawAgencyRate = qsAgencyRate.value.trim() !== '' ? qsAgencyRate.value.trim() : defAgencyRate.value.trim();
+
+        var ratePence = rawStdRate !== '' ? Engine.toPence(rawStdRate) : 0;
+        var agencyRatePence = rawAgencyRate !== '' ? Engine.toPence(rawAgencyRate) : 0;
+        var otMultVal = rawOt !== '' ? Number(rawOt) : 1.5;
+        if (!Number.isFinite(otMultVal) || otMultVal < 0) otMultVal = 1.5;
+
+        var newShift = {
+          staff_id: qsStaff.value.trim(),
+          date: qsDate.value,
+          start_time: qsStart.value.slice(0, 5),
+          end_time: qsEnd.value.slice(0, 5),
+          scheduled_hours: Number(qsPlanned.value),
+          actual_hours: Number(qsWorked.value),
+          hourly_rate_gbp: Engine.fromPence(ratePence),
+          hourly_rate_pence: ratePence,
+          overtime_multiplier: otMultVal,
+          agency_cover_hours: qsAgencyHrs.value.trim() !== '' ? Number(qsAgencyHrs.value) : 0,
+          agency_rate_gbp: Engine.fromPence(agencyRatePence),
+          agency_rate_pence: agencyRatePence,
+        };
+
+        existingRows.push(newShift);
+        shiftInput.value = Engine.shiftsToCSV(existingRows);
+        updateLineCounters();
+        showErrors([]);
+        runAnalysis({ silent: true });
+
+        var rateNote = ratePence > 0 ? ' at ' + Engine.formatGBP(ratePence) + '/hr' : ' (hours only, £0 rate)';
+        qsFeedback.textContent =
+          'Added shift for ' + newShift.staff_id + rateNote + ' (' + pluralise(existingRows.length, 'shift', 'shifts') + ' total).';
+        announceStatus('Shift added for ' + newShift.staff_id + '. Results updated.');
+      });
+
+      quickAbsenceForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        qaFeedback.className = 'inline-feedback';
+        qaFeedback.textContent = '';
+
+        if (!validateFormAndFocus(quickAbsenceForm)) {
+          announceStatus('Check highlighted absence fields before adding.');
+          return;
+        }
+
+        var existingText = absenceInput.value.trim();
+        var existingRows = [];
+        if (existingText !== '') {
+          var parsedExisting = Engine.parseAbsenceCSV(existingText);
+          if (parsedExisting.errors.length > 0) {
+            showErrors(parsedExisting.errors.map(function (err) {
+              return { source: 'Absence CSV', row: err.row, field: err.field, message: err.message };
+            }));
+            qaFeedback.className = 'inline-feedback is-error';
+            qaFeedback.textContent = 'Fix or clear existing Absence CSV errors before adding rows.';
+            announceStatus('Existing Absence CSV has errors. Fix or clear it first.');
+            return;
+          }
+          existingRows = parsedExisting.rows;
+        }
+
+        var newAbsence = {
+          staff_id: qaStaff.value.trim(),
+          start_date: qaStart.value,
+          end_date: qaEnd.value,
+          working_days_lost: Number(qaDays.value),
+          absence_type: qaType.value.trim() || 'Unspecified',
+        };
+
+        existingRows.push(newAbsence);
+        absenceInput.value = Engine.absencesToCSV(existingRows);
+        updateLineCounters();
+        showErrors([]);
+        runAnalysis({ silent: true });
+
+        qaFeedback.textContent =
+          'Added spell for ' + newAbsence.staff_id + ' (' + pluralise(existingRows.length, 'spell', 'spells') + ' total).';
+        announceStatus('Absence spell added for ' + newAbsence.staff_id + '. Results updated.');
+      });
+
+      /* --------------------------------------------------------------------
+       * Pay Rate Transparency Summary
+       * -------------------------------------------------------------------- */
+      function buildRateSummary(shifts, labourCosts) {
+        var ratedCount = 0;
+        var sumBasePence = 0;
+        var minBasePence = Infinity;
+        var maxBasePence = 0;
+
+        for (var i = 0; i < shifts.length; i++) {
+          var rp = Number(shifts[i].hourly_rate_pence || 0);
+          if (rp > 0) {
+            ratedCount += 1;
+            sumBasePence += rp;
+            if (rp < minBasePence) minBasePence = rp;
+            if (rp > maxBasePence) maxBasePence = rp;
+          }
+        }
+
+        var hasPayRates =
+          ratedCount > 0 ||
+          labourCosts.scheduledCostPence > 0 ||
+          labourCosts.totalActualCostPence > 0;
+
+        var avgBaseRatePence = 0;
+        if (labourCosts.scheduledHours > 0 && labourCosts.scheduledCostPence > 0) {
+          avgBaseRatePence = Math.round(labourCosts.scheduledCostPence / labourCosts.scheduledHours);
+        } else if (ratedCount > 0) {
+          avgBaseRatePence = Math.round(sumBasePence / ratedCount);
+        }
+
+        var hasAgencyRates = labourCosts.agencyHours > 0 && labourCosts.agencyCostPence > 0;
+        var avgAgencyRatePence = hasAgencyRates
+          ? Math.round(labourCosts.agencyCostPence / labourCosts.agencyHours)
+          : 0;
+
+        return {
+          hasPayRates: hasPayRates,
+          ratedCount: ratedCount,
+          avgBaseRatePence: avgBaseRatePence,
+          minBaseRatePence: minBasePence === Infinity ? 0 : minBasePence,
+          maxBaseRatePence: maxBasePence,
+          hasAgencyRates: hasAgencyRates,
+          avgAgencyRatePence: avgAgencyRatePence,
+        };
+      }
+
+      /* --------------------------------------------------------------------
+       * Plain-English Summary Builder
+       * -------------------------------------------------------------------- */
+      function renderPlainEnglishSummary(analysis, rateSummary) {
+        plainSummaryList.textContent = '';
+        var meta = analysis.meta;
+        var lc = analysis.labourCosts;
+        var bs = analysis.bradfordSummary;
+        var rf = analysis.restFlags;
+        var bullets = [];
+
+        // 1. Absence & Bradford takeaway
+        if (bs.totalSpells === 0) {
+          bullets.push('No absences have been logged yet, so your absence rate is 0.00% and no Bradford scores are triggered.');
+        } else {
+          var absSentence;
+          if (meta.effectiveHeadcount > 0 && meta.periodWorkingDays > 0) {
+            absSentence =
+              'Absences stand at ' + analysis.absenceRatePct.toFixed(2) + '% across the period (' +
+              pluralise(formatNumberClean(analysis.totalDaysLost), 'working day', 'working days') +
+              ' lost over ' + pluralise(bs.totalSpells, 'spell', 'spells') + '). ';
+          } else {
+            absSentence =
+              pluralise(formatNumberClean(analysis.totalDaysLost), 'working day', 'working days') +
+              ' lost over ' + pluralise(bs.totalSpells, 'spell', 'spells') +
+              ' (set team size and working days in settings above to calculate an absence rate %). ';
+          }
+
+          var topRec = bs.records[0];
+          absSentence +=
+            'Highest Bradford score is ' + topRec.staff_id + ' on ' + formatNumberClean(topRec.score) +
+            ' (' + pluralise(topRec.spells, 'spell', 'spells') + ', ' +
+            formatNumberClean(topRec.daysLost) + (topRec.daysLost === 1 ? ' day' : ' days') + '). ';
+
+          var formalCount = bs.countsByBand.formal;
+          var informalCount = bs.countsByBand.informal;
+          var monitorCount = bs.countsByBand.monitor;
+
+          if (formalCount > 0 && informalCount > 0) {
+            absSentence +=
+              pluralise(formalCount, 'person sits', 'people sit') + ' in formal review and ' +
+              pluralise(informalCount, 'person sits', 'people sit') + ' in informal review.';
+          } else if (formalCount > 0) {
+            absSentence += pluralise(formalCount, 'person sits', 'people sit') + ' in the formal review band.';
+          } else if (informalCount > 0) {
+            absSentence += pluralise(informalCount, 'person sits', 'people sit') + ' in the informal review band.';
+          } else if (monitorCount > 0) {
+            absSentence +=
+              'Nobody has reached informal or formal review, though ' +
+              pluralise(monitorCount, 'person sits', 'people sit') + ' in the monitor band.';
+          } else {
+            absSentence += 'Everyone sits in the low Bradford band.';
+          }
+          bullets.push(absSentence);
+        }
+
+        // 2. Daily rest-gap takeaway
+        var restFloorLabel = formatHours(meta.minRestHours);
+        if (meta.totalShiftRows === 0) {
+          bullets.push('No shifts are loaded yet, so back-to-back rest gaps have not been checked.');
+        } else if (rf.length === 0) {
+          bullets.push('Every consecutive shift left at least ' + restFloorLabel + ' of rest, with zero short turnarounds flagged.');
+        } else {
+          var affectedSet = Object.create(null);
+          for (var i = 0; i < rf.length; i++) {
+            affectedSet[rf[i].staff_id] = true;
+          }
+          var affectedCount = Object.keys(affectedSet).length;
+          var tightest = rf[0];
+          var restSentence =
+            pluralise(rf.length, 'shift turnaround', 'shift turnarounds') +
+            ' fell under ' + restFloorLabel + ' across ' +
+            pluralise(affectedCount, 'staff member', 'staff members') + '. ';
+          if (tightest.isOverlap) {
+            restSentence +=
+              'The tightest case is an overlapping shift for ' + tightest.staff_id + ' (' + tightest.gapHours + 'h).';
+          } else {
+            restSentence +=
+              'The tightest gap was ' + tightest.gapHours + 'h for ' + tightest.staff_id +
+              ' (' + tightest.shortfallHours + 'h short of ' + restFloorLabel + ').';
+          }
+          bullets.push(restSentence);
+        }
+
+        // 3. Labour spend takeaway
+        if (meta.totalShiftRows === 0) {
+          bullets.push('No shift hours are loaded yet, so labour spend and rota variance are £0.00.');
+        } else if (!rateSummary.hasPayRates) {
+          var hoursOnlyMsg =
+            'No hourly pay rates were entered, so £ labour costs are skipped. Total worked time came to ' +
+            formatHours(lc.actualHours) + ' against ' + formatHours(lc.scheduledHours) + ' planned';
+          if (lc.overtimeHours > 0 || lc.agencyHours > 0) {
+            hoursOnlyMsg +=
+              ' (including ' + formatHours(lc.overtimeHours) + ' overtime and ' +
+              formatHours(lc.agencyHours) + ' agency cover)';
+          }
+          bullets.push(hoursOnlyMsg + '.');
+        } else {
+          var actualStr = Engine.formatGBP(lc.totalActualCostPence);
+          var plannedStr = Engine.formatGBP(lc.scheduledCostPence);
+          var varianceText;
+          if (lc.variancePence > 0) {
+            varianceText =
+              Engine.formatGBP(lc.variancePence) + ' over the planned rota of ' + plannedStr +
+              (lc.scheduledCostPence > 0 ? ' (+' + lc.variancePct.toFixed(1) + '%)' : '');
+          } else if (lc.variancePence < 0) {
+            varianceText =
+              Engine.formatGBP(Math.abs(lc.variancePence)) + ' under the planned rota of ' + plannedStr +
+              (lc.scheduledCostPence > 0 ? ' (-' + Math.abs(lc.variancePct).toFixed(1) + '%)' : '');
+          } else {
+            varianceText = 'exactly on budget against the planned rota of ' + plannedStr;
+          }
+
+          var extraText;
+          if (lc.overtimeCostPence > 0 && lc.agencyCostPence > 0) {
+            extraText =
+              'Overtime added ' + Engine.formatGBP(lc.overtimeCostPence) + ' (' + formatHours(lc.overtimeHours) +
+              ') and agency cover added ' + Engine.formatGBP(lc.agencyCostPence) + ' (' + formatHours(lc.agencyHours) + ').';
+          } else if (lc.overtimeCostPence > 0) {
+            extraText =
+              'Overtime came to ' + Engine.formatGBP(lc.overtimeCostPence) + ' (' + formatHours(lc.overtimeHours) +
+              '), with £0.00 spent on agency cover.';
+          } else if (lc.agencyCostPence > 0) {
+            extraText =
+              'Agency cover came to ' + Engine.formatGBP(lc.agencyCostPence) + ' (' + formatHours(lc.agencyHours) +
+              '), with £0.00 spent on overtime.';
+          } else {
+            extraText = 'No overtime or agency cover costs were logged.';
+          }
+
+          bullets.push('Actual labour spend reached ' + actualStr + ', which is ' + varianceText + '. ' + extraText);
+
+          // 4. Extra cover share when overtime or agency costs are present
+          var extraCoverPence = lc.overtimeCostPence + lc.agencyCostPence;
+          if (extraCoverPence > 0 && lc.totalActualCostPence > 0) {
+            var sharePct = (extraCoverPence / lc.totalActualCostPence) * 100;
+            bullets.push(
+              'Overtime and agency cover together came to ' + Engine.formatGBP(extraCoverPence) +
+              ', making up ' + sharePct.toFixed(1) + '% of your total labour bill.'
+            );
+          }
+        }
+
+        bullets.forEach(function (text) {
+          var li = document.createElement('li');
+          li.textContent = text;
+          plainSummaryList.appendChild(li);
+        });
       }
 
       /* --------------------------------------------------------------------
@@ -1708,7 +3221,7 @@
         if (records.length === 0) {
           var empty = document.createElement('div');
           empty.className = 'chart-empty';
-          empty.textContent = 'Add absence spells to render the Bradford Factor score chart.';
+          empty.textContent = 'Add absence spells to see the Bradford Factor score chart.';
           bradfordChartStage.appendChild(empty);
           return;
         }
@@ -1731,10 +3244,9 @@
           role: 'img',
           'aria-label': 'Horizontal bar chart of top Bradford Factor scores by staff ID',
         });
-        svg.appendChild(svgEl('title', null, 'Top Bradford Factor Scores'));
-        svg.appendChild(svgEl('desc', null, 'Top ' + records.length + ' staff IDs sorted descending by Bradford Factor score, coloured by configurable review band.'));
+        svg.appendChild(svgEl('title', null, 'Top Bradford Factor scores'));
+        svg.appendChild(svgEl('desc', null, 'Top ' + records.length + ' staff IDs sorted descending by Bradford Factor score, coloured by review band.'));
 
-        // Vertical grid baseline
         svg.appendChild(svgEl('line', {
           x1: margin.left,
           y1: margin.top,
@@ -1744,7 +3256,6 @@
           'stroke-width': 1,
         }));
 
-        // Illustrative threshold reference lines where in range
         var refs = [
           { label: 'M ' + t.monitor, value: t.monitor, color: '#0284C7' },
           { label: 'I ' + t.informal, value: t.informal, color: '#D97706' },
@@ -1814,14 +3325,18 @@
         bradfordChartStage.appendChild(svg);
       }
 
-      function renderCostChart(labourCosts) {
+      function renderCostChart(labourCosts, meta, rateSummary) {
         costChartStage.textContent = '';
 
         var maxPence = Math.max(labourCosts.scheduledCostPence, labourCosts.totalActualCostPence);
         if (maxPence <= 0) {
           var empty = document.createElement('div');
           empty.className = 'chart-empty';
-          empty.textContent = 'Add shift records to render the scheduled vs actual labour cost chart.';
+          if (meta.totalShiftRows > 0 && !rateSummary.hasPayRates) {
+            empty.textContent = 'No hourly pay rates entered: showing hours, absence, and rest checks only. Add hourly rates to see £ spend and variance.';
+          } else {
+            empty.textContent = 'Add shift records with hourly pay rates to compare planned rota spend against actual pay.';
+          }
           costChartStage.appendChild(empty);
           return;
         }
@@ -1836,20 +3351,19 @@
         var svg = svgEl('svg', {
           viewBox: '0 0 ' + width + ' ' + height,
           role: 'img',
-          'aria-label': 'Stacked horizontal bar chart comparing scheduled labour cost against actual regular, overtime, and agency cover costs',
+          'aria-label': 'Stacked horizontal bar chart comparing planned rota cost against actual regular, overtime, and agency cover costs',
         });
-        svg.appendChild(svgEl('title', null, 'Labour Cost Comparison in GBP'));
+        svg.appendChild(svgEl('title', null, 'Labour cost comparison in GBP'));
         svg.appendChild(svgEl(
           'desc',
           null,
-          'Scheduled cost ' + Engine.formatGBP(labourCosts.scheduledCostPence) +
+          'Planned rota cost ' + Engine.formatGBP(labourCosts.scheduledCostPence) +
           ' compared with total actual cost ' + Engine.formatGBP(labourCosts.totalActualCostPence) +
           ' (regular ' + Engine.formatGBP(labourCosts.regularActualCostPence) +
           ', overtime ' + Engine.formatGBP(labourCosts.overtimeCostPence) +
           ', agency ' + Engine.formatGBP(labourCosts.agencyCostPence) + ').'
         ));
 
-        // Vertical axis
         svg.appendChild(svgEl('line', {
           x1: margin.left,
           y1: margin.top,
@@ -1859,7 +3373,6 @@
           'stroke-width': 1,
         }));
 
-        // Row 1: Scheduled Baseline
         var y1 = margin.top + 16;
         var barH = 30;
         var schedW = Math.max(2, scaleW(labourCosts.scheduledCostPence));
@@ -1872,7 +3385,7 @@
           'font-family': 'ui-sans-serif, -apple-system, sans-serif',
           'font-size': 12.5,
           'font-weight': 600,
-        }, 'Scheduled'));
+        }, 'Planned rota'));
 
         svg.appendChild(svgEl('rect', {
           x: margin.left,
@@ -1894,7 +3407,6 @@
           'font-weight': 700,
         }, Engine.formatGBP(labourCosts.scheduledCostPence)));
 
-        // Row 2: Stacked Actual Cost (Regular + Overtime + Agency)
         var y2 = y1 + barH + 28;
         svg.appendChild(svgEl('text', {
           x: margin.left - 12,
@@ -1904,7 +3416,7 @@
           'font-family': 'ui-sans-serif, -apple-system, sans-serif',
           'font-size': 12.5,
           'font-weight': 600,
-        }, 'Actual Total'));
+        }, 'Actual paid'));
 
         var segments = [
           { pence: labourCosts.regularActualCostPence, fill: '#0284C7' },
@@ -1936,7 +3448,6 @@
           'font-weight': 700,
         }, Engine.formatGBP(labourCosts.totalActualCostPence)));
 
-        // Dashed vertical marker showing scheduled baseline on actual row
         svg.appendChild(svgEl('line', {
           x1: margin.left + schedW,
           y1: y1,
@@ -1957,7 +3468,7 @@
       function renderBradfordTable(bradfordSummary) {
         var t = bradfordSummary.thresholds;
         bradfordTableNote.textContent =
-          'Sorted descending by Bradford score (S x S x D). Active illustrative thresholds: Monitor >= ' +
+          'Highest scores sit at the top (Spells x Spells x Days). Active thresholds: Monitor >= ' +
           t.monitor + ', Informal review >= ' + t.informal + ', Formal review >= ' + t.formal + '.';
 
         bradfordTbody.textContent = '';
@@ -2012,12 +3523,12 @@
 
       function renderRestTable(restFlags, meta) {
         var thresholdLabel = formatHours(meta.minRestHours);
-        restTableHeading.textContent = 'Short-Turnaround Rest-Gap Flags (< ' + thresholdLabel + ')';
+        restTableHeading.textContent = 'Short-turnaround rest-gap flags (< ' + thresholdLabel + ')';
         restTbody.textContent = '';
 
         if (meta.totalShiftRows === 0) {
           restEmptyMsg.className = 'table-empty-msg';
-          restEmptyMsg.textContent = 'No shift records loaded to evaluate daily rest turnarounds.';
+          restEmptyMsg.textContent = 'No shifts loaded yet to check daily rest gaps.';
           restEmptyMsg.hidden = false;
           restTableRegion.hidden = true;
           return;
@@ -2026,7 +3537,7 @@
         if (restFlags.length === 0) {
           restEmptyMsg.className = 'table-empty-msg clear-ok';
           restEmptyMsg.textContent =
-            'All consecutive shift turnarounds meet or exceed the configured ' + thresholdLabel + ' daily rest standard.';
+            'Every consecutive shift turnaround meets or exceeds your ' + thresholdLabel + ' daily rest minimum.';
           restEmptyMsg.hidden = false;
           restTableRegion.hidden = true;
           return;
@@ -2075,20 +3586,20 @@
       /* --------------------------------------------------------------------
        * Main Analysis Render Pipeline
        * -------------------------------------------------------------------- */
-      function renderAnalysis(analysis) {
+      function renderAnalysis(analysis, rateSummary) {
         var meta = analysis.meta;
         var lc = analysis.labourCosts;
         var bs = analysis.bradfordSummary;
         var rf = analysis.restFlags;
+        var rates = rateSummary || { hasPayRates: lc.scheduledCostPence > 0 || lc.totalActualCostPence > 0 };
 
         emptyState.hidden = true;
         resultsSection.hidden = false;
-        syntheticBanner.hidden = !meta.isSynthetic;
+        syncSyntheticBanner();
 
-        // Metadata strip
         resultsMeta.textContent = '';
         var metaItems = [
-          ['Staff', String(meta.effectiveHeadcount)],
+          ['Team size', String(meta.effectiveHeadcount)],
           ['Working days', String(meta.periodWorkingDays)],
           ['Shifts', String(meta.totalShiftRows)],
           ['Absence spells', String(meta.totalAbsenceSpells)],
@@ -2103,7 +3614,8 @@
           resultsMeta.appendChild(span);
         });
 
-        // KPI 1: Absence Rate
+        renderPlainEnglishSummary(analysis, rates);
+
         kpiAbsenceRate.textContent = analysis.absenceRatePct.toFixed(2) + '%';
         kpiAbsenceRate.className = 'kpi-value ' + (
           analysis.absenceRatePct >= 5 ? 'tone-red' :
@@ -2111,18 +3623,16 @@
         );
         kpiAbsenceSub.textContent =
           meta.effectiveHeadcount > 0 && meta.periodWorkingDays > 0
-            ? 'Headcount ' + meta.effectiveHeadcount + ' x ' + meta.periodWorkingDays + ' working days'
-            : 'Provide headcount & working days for absence rate';
+            ? meta.effectiveHeadcount + ' staff x ' + meta.periodWorkingDays + ' working days'
+            : 'Add shifts or set working days in settings for %';
 
-        // KPI 2: Total Days Lost
         kpiDaysLost.textContent = String(analysis.totalDaysLost);
         kpiDaysLost.className = 'kpi-value';
         kpiDaysSub.textContent =
-          bs.totalSpells + (bs.totalSpells === 1 ? ' spell' : ' spells') +
+          pluralise(bs.totalSpells, 'spell', 'spells') +
           ' across ' + bs.staffWithAbsence + ' staff';
 
-        // KPI 3: Daily Rest Flags
-        kpiRestLabel.textContent = formatHours(meta.minRestHours) + ' Rest-Gap Flags';
+        kpiRestLabel.textContent = formatHours(meta.minRestHours) + ' rest-gap flags';
         kpiRestFlags.textContent = String(rf.length);
         kpiRestFlags.className = 'kpi-value ' + (
           meta.totalShiftRows === 0 ? '' :
@@ -2131,36 +3641,83 @@
         if (meta.totalShiftRows === 0) {
           kpiRestSub.textContent = 'No shifts loaded';
         } else if (rf.length === 0) {
-          kpiRestSub.textContent = 'All turnarounds meet ' + formatHours(meta.minRestHours) + ' standard';
+          kpiRestSub.textContent = 'All turnarounds meet ' + formatHours(meta.minRestHours) + ' minimum';
         } else {
-          kpiRestSub.textContent = 'Shortest turnaround: ' + rf[0].gapHours + 'h (' + rf[0].staff_id + ')';
+          kpiRestSub.textContent = 'Shortest gap: ' + rf[0].gapHours + 'h (' + rf[0].staff_id + ')';
         }
 
-        // KPI 4: Total Labour Cost & Variance
-        kpiLabourCost.textContent = Engine.formatGBP(lc.totalActualCostPence);
-        kpiLabourCost.className = 'kpi-value';
+        // KPI 4 & Labour Cost Rate Transparency
         kpiLabourSub.textContent = '';
+        if (meta.totalShiftRows === 0) {
+          kpiLabourHelp.textContent = 'Actual pay from your entered hourly rates';
+          kpiLabourCost.textContent = '£0.00';
+          kpiLabourCost.className = 'kpi-value';
+          kpiLabourSub.textContent = 'No shifts loaded yet';
+          costRateFootnote.className = 'cost-rate-footnote';
+          costRateFootnote.textContent = 'Calculated from the hourly pay rates in your shift rows. Leave rates blank for hours-only tracking.';
+          costValScheduled.textContent = '£0.00';
+          costValRegular.textContent = '£0.00';
+          costValOvertime.textContent = '£0.00';
+          costValAgency.textContent = '£0.00';
+        } else if (!rates.hasPayRates) {
+          kpiLabourHelp.textContent = 'No hourly pay rates entered: showing hours, absence, and rest checks only';
+          kpiLabourCost.textContent = 'Hours only';
+          kpiLabourCost.className = 'kpi-value tone-blue';
+          kpiLabourSub.textContent = formatHours(lc.actualHours) + ' worked vs ' + formatHours(lc.scheduledHours) + ' planned';
+          costRateFootnote.className = 'cost-rate-footnote is-hours-only';
+          costRateFootnote.textContent = 'No hourly pay rates entered: showing hours, absence, and rest checks only.';
+          costValScheduled.textContent = 'No rate';
+          costValRegular.textContent = 'No rate';
+          costValOvertime.textContent = 'No rate';
+          costValAgency.textContent = 'No rate';
+        } else {
+          kpiLabourHelp.textContent = meta.isSynthetic
+            ? 'Actual pay from random made-up demo rates'
+            : 'Actual pay from your entered hourly rates';
+          kpiLabourCost.textContent = Engine.formatGBP(lc.totalActualCostPence);
+          kpiLabourCost.className = 'kpi-value';
 
-        var varBadge = document.createElement('span');
-        var varClass = lc.variancePence > 0 ? 'over' : lc.variancePence < 0 ? 'under' : 'neutral';
-        varBadge.className = 'variance-tag ' + varClass;
-        varBadge.textContent = 'Variance ' + Engine.formatGBP(lc.variancePence, { showSign: true });
-        kpiLabourSub.appendChild(varBadge);
-        kpiLabourSub.appendChild(document.createTextNode(' vs ' + Engine.formatGBP(lc.scheduledCostPence)));
+          var varBadge = document.createElement('span');
+          var varClass = lc.variancePence > 0 ? 'over' : lc.variancePence < 0 ? 'under' : 'neutral';
+          varBadge.className = 'variance-tag ' + varClass;
+          varBadge.textContent = 'Variance ' + Engine.formatGBP(lc.variancePence, { showSign: true });
+          kpiLabourSub.appendChild(varBadge);
+          kpiLabourSub.appendChild(document.createTextNode(' vs ' + Engine.formatGBP(lc.scheduledCostPence) + ' planned'));
 
-        // Cost breakdown tiles
-        costValScheduled.textContent = Engine.formatGBP(lc.scheduledCostPence);
+          costRateFootnote.className = 'cost-rate-footnote';
+          var rateSourceLabel = meta.isSynthetic
+            ? 'Calculated from random made-up demo rates'
+            : 'Calculated from your entered shift rates';
+          var basePart;
+          if (rates.avgBaseRatePence > 0) {
+            if (rates.minBaseRatePence === rates.maxBaseRatePence) {
+              basePart = ' (' + Engine.formatGBP(rates.avgBaseRatePence) + '/hr';
+            } else {
+              basePart =
+                ' (avg ' + Engine.formatGBP(rates.avgBaseRatePence) + '/hr, range ' +
+                Engine.formatGBP(rates.minBaseRatePence) + ' to ' + Engine.formatGBP(rates.maxBaseRatePence) + '/hr';
+            }
+          } else {
+            basePart = ' (agency rate only';
+          }
+          var agencyPart = rates.hasAgencyRates
+            ? ', plus avg ' + Engine.formatGBP(rates.avgAgencyRatePence) + '/hr agency cover'
+            : '';
+          costRateFootnote.textContent = rateSourceLabel + basePart + agencyPart + ').';
+
+          costValScheduled.textContent = Engine.formatGBP(lc.scheduledCostPence);
+          costValRegular.textContent = Engine.formatGBP(lc.regularActualCostPence);
+          costValOvertime.textContent = Engine.formatGBP(lc.overtimeCostPence);
+          costValAgency.textContent = Engine.formatGBP(lc.agencyCostPence);
+        }
+
         costHrsScheduled.textContent = formatHours(lc.scheduledHours);
-        costValRegular.textContent = Engine.formatGBP(lc.regularActualCostPence);
         costHrsRegular.textContent = formatHours(lc.regularActualHours);
-        costValOvertime.textContent = Engine.formatGBP(lc.overtimeCostPence);
         costHrsOvertime.textContent = formatHours(lc.overtimeHours);
-        costValAgency.textContent = Engine.formatGBP(lc.agencyCostPence);
         costHrsAgency.textContent = formatHours(lc.agencyHours);
 
-        // Charts & Tables
         renderBradfordChart(bs);
-        renderCostChart(lc);
+        renderCostChart(lc, meta, rates);
         renderBradfordTable(bs);
         renderRestTable(rf, meta);
       }
@@ -2169,7 +3726,7 @@
         var opts = options || {};
         var policy = readPolicyInputs();
         if (!policy) {
-          announceStatus('Check highlighted policy parameters before analysing.');
+          announceStatus('Check highlighted threshold settings before analysing.');
           return;
         }
 
@@ -2182,10 +3739,10 @@
               source: 'Input',
               row: 1,
               field: 'csv',
-              message: 'Paste or upload at least one Shift CSV or Absence CSV, or click Generate random synthetic demo.',
+              message: 'Add at least one shift or absence row, paste/upload a CSV, or click Try with random demo data.',
             },
           ]);
-          announceStatus('No CSV data provided. Paste or upload CSV data first.');
+          announceStatus('No shift or absence data entered yet.');
           return;
         }
 
@@ -2202,7 +3759,7 @@
         showErrors(combinedErrors);
 
         if (shiftParsed.rows.length === 0 && absenceParsed.rows.length === 0) {
-          announceStatus('Unable to analyse data because all CSV rows had validation errors.');
+          announceStatus('Could not analyse data because all rows had formatting errors.');
           return;
         }
 
@@ -2213,30 +3770,35 @@
           periodWorkingDays: policy.periodWorkingDays,
           minRestHours: policy.minRestHours,
           bradfordThresholds: policy.bradfordThresholds,
-          isSynthetic: state.isSynthetic,
+          isSynthetic: state.inputIsSynthetic,
         });
 
+        var rateSummary = buildRateSummary(shiftParsed.rows, analysis.labourCosts);
         state.lastAnalysis = analysis;
-        renderAnalysis(analysis);
+        state.lastRateSummary = rateSummary;
+        renderAnalysis(analysis, rateSummary);
 
-        if (state.isSynthetic) {
-          setWorkspaceMode('synthetic', 'Synthetic demo active');
+        if (analysis.meta.isSynthetic) {
+          setWorkspaceMode('synthetic', 'Random demo active');
         } else {
-          setWorkspaceMode('custom', 'Custom CSV analysed');
+          setWorkspaceMode('custom', 'Your data analysed');
         }
 
         if (!opts.silent) {
+          var costAnnouncement = rateSummary.hasPayRates
+            ? 'total labour cost ' + Engine.formatGBP(analysis.labourCosts.totalActualCostPence)
+            : 'hours-only mode (no hourly pay rates entered)';
           announceStatus(
             'Analysis complete: ' +
             analysis.absenceRatePct.toFixed(2) + '% absence rate, ' +
-            analysis.restFlags.length + ' rest-gap flag(s), total labour cost ' +
-            Engine.formatGBP(analysis.labourCosts.totalActualCostPence) + '.'
+            pluralise(analysis.restFlags.length, 'rest-gap flag', 'rest-gap flags') + ', ' +
+            costAnnouncement + '.'
           );
         }
       }
 
       /* --------------------------------------------------------------------
-       * Actions: Synthetic Demo, File Upload, Export, Clear
+       * Actions: Synthetic Demo, Templates, File Upload, Export, Clear
        * -------------------------------------------------------------------- */
       function triggerSyntheticDemo() {
         var synthetic = Engine.generateRandomSyntheticData(10, 14);
@@ -2244,12 +3806,15 @@
         absenceInput.value = synthetic.absenceCSV;
         paramHeadcount.value = String(synthetic.headcount);
         paramWorkingDays.value = String(synthetic.periodWorkingDays);
-        state.isSynthetic = true;
+        state.inputIsSynthetic = true;
+        qsFeedback.textContent = '';
+        qaFeedback.textContent = '';
         updateLineCounters();
+        updatePolicySummaryLabel();
         showErrors([]);
         runAnalysis({ silent: true });
         announceStatus(
-          'Random synthetic shift and absence demonstration data generated locally in your browser. Not real workplace records.'
+          'Random synthetic shift and absence demo data generated in your browser. Not real workplace records.'
         );
       }
 
@@ -2260,11 +3825,29 @@
         absenceFileInput.value = '';
         paramHeadcount.value = '';
         paramWorkingDays.value = '';
-        state.isSynthetic = false;
+        quickBfSpells.value = '';
+        quickBfDays.value = '';
+        defStdRate.value = '';
+        defOtMult.value = '';
+        defAgencyRate.value = '';
+        quickShiftForm.reset();
+        quickAbsenceForm.reset();
+        clearFormValidationState(quickShiftForm);
+        clearFormValidationState(quickAbsenceForm);
+        qsFeedback.textContent = '';
+        qaFeedback.textContent = '';
+        state.inputIsSynthetic = false;
         state.lastAnalysis = null;
+        state.lastRateSummary = null;
+        state.qsPlannedEdited = false;
+        state.qsWorkedEdited = false;
+        state.qaDaysEdited = false;
+        syncDefaultRatePlaceholders();
         updateLineCounters();
+        updatePolicySummaryLabel();
+        renderQuickBradford();
         showErrors([]);
-        syntheticBanner.hidden = true;
+        syncSyntheticBanner();
         resultsSection.hidden = true;
         emptyState.hidden = false;
         setWorkspaceMode('blank', 'Blank workspace');
@@ -2278,16 +3861,13 @@
         paramMonitor.value = String(Engine.DEFAULT_BRADFORD_THRESHOLDS.monitor);
         paramInformal.value = String(Engine.DEFAULT_BRADFORD_THRESHOLDS.informal);
         paramFormal.value = String(Engine.DEFAULT_BRADFORD_THRESHOLDS.formal);
-        policyForm.querySelectorAll('input').forEach(function (el) {
-          el.setCustomValidity('');
-          el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
-          dirtyFields.delete(el);
-          syncFieldAria(el, false);
-        });
+        clearFormValidationState(policyForm);
+        updatePolicySummaryLabel();
+        renderQuickBradford();
         if (state.lastAnalysis) {
           runAnalysis({ silent: true });
         }
-        announceStatus('Policy parameters reset to defaults.');
+        announceStatus('Threshold settings reset to UK defaults.');
       }
 
       function triggerDownload(filename, content, mimeType) {
@@ -2309,9 +3889,12 @@
           var reader = new FileReader();
           reader.onload = function (ev) {
             textarea.value = String(ev.target.result || '');
-            state.isSynthetic = false;
+            state.inputIsSynthetic = false;
             updateLineCounters();
-            setWorkspaceMode('blank', label + ' loaded (ready to analyse)');
+            syncSyntheticBanner();
+            if (!state.lastAnalysis) {
+              setWorkspaceMode('blank', label + ' loaded (ready to analyse)');
+            }
             announceStatus(label + ' loaded locally from file.');
           };
           reader.onerror = function () {
@@ -2327,10 +3910,20 @@
         runAnalysis();
       });
       document.getElementById('btn-synthetic').addEventListener('click', triggerSyntheticDemo);
+      document.getElementById('btn-synthetic-quick').addEventListener('click', triggerSyntheticDemo);
       document.getElementById('btn-synthetic-empty').addEventListener('click', triggerSyntheticDemo);
       document.getElementById('btn-clear-top').addEventListener('click', clearWorkspace);
       document.getElementById('btn-clear-results').addEventListener('click', clearWorkspace);
       document.getElementById('btn-reset-policy').addEventListener('click', resetPolicyDefaults);
+
+      document.getElementById('btn-template-shifts').addEventListener('click', function () {
+        triggerDownload('shift-roster-template.csv', SHIFT_TEMPLATE_HEADER + '\n', 'text/csv;charset=utf-8');
+        announceStatus('Blank shift CSV template downloaded.');
+      });
+      document.getElementById('btn-template-absences').addEventListener('click', function () {
+        triggerDownload('absence-spells-template.csv', ABSENCE_TEMPLATE_HEADER + '\n', 'text/csv;charset=utf-8');
+        announceStatus('Blank absence CSV template downloaded.');
+      });
 
       document.getElementById('btn-upload-shifts').addEventListener('click', function () {
         shiftFileInput.click();
@@ -2343,12 +3936,14 @@
       bindFileUpload(absenceFileInput, absenceInput, 'Absence CSV');
 
       shiftInput.addEventListener('input', function () {
-        state.isSynthetic = false;
+        state.inputIsSynthetic = false;
         updateLineCounters();
+        syncSyntheticBanner();
       });
       absenceInput.addEventListener('input', function () {
-        state.isSynthetic = false;
+        state.inputIsSynthetic = false;
         updateLineCounters();
+        syncSyntheticBanner();
       });
 
       document.getElementById('btn-export-csv').addEventListener('click', function () {
@@ -2365,12 +3960,23 @@
         announceStatus('JSON report downloaded.');
       });
 
-      // Ensure 100% blank state on initial page load (even after browser soft reload restoring textarea state)
+      // Ensure 100% blank state on initial page load (even after browser soft reload restoring form state)
       shiftInput.value = '';
       absenceInput.value = '';
       paramHeadcount.value = '';
       paramWorkingDays.value = '';
+      quickBfSpells.value = '';
+      quickBfDays.value = '';
+      defStdRate.value = '';
+      defOtMult.value = '';
+      defAgencyRate.value = '';
+      quickShiftForm.reset();
+      quickAbsenceForm.reset();
+      syncDefaultRatePlaceholders();
       updateLineCounters();
+      updatePolicySummaryLabel();
+      renderQuickBradford();
+      syncSyntheticBanner();
     })();
   </script>
 </body>
