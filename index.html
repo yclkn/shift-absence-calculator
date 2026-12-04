@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shift Cost &amp; Absence Calculator</title>
+  <style>
+    :root {
+      --bg-canvas: #F4F5F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-row-hover: #F1F5F9;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #64748B;
+      --border-subtle: #E4E4E7;
+      --border-strong: #CBD5E1;
+
+      --blue: #0284C7;
+      --blue-hover: #0369A1;
+      --blue-tint: #F0F9FF;
+      --blue-border: #BAE6FD;
+      --blue-ink: #075985;
+
+      --amber: #D97706;
+      --amber-tint: #FFFBEB;
+      --amber-border: #FDE68A;
+      --amber-ink: #92400E;
+
+      --red: #DC2626;
+      --red-tint: #FEF2F2;
+      --red-border: #FECACA;
+      --red-ink: #991B1B;
+
+      --green: #059669;
+      --green-tint: #ECFDF5;
+      --green-border: #A7F3D0;
+      --green-ink: #065F46;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.05);
+
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 1rem;
+      inset-block-start: -4rem;
+      z-index: 100;
+      padding: 0.625rem 1rem;
+      background: var(--ink-primary);
+      color: var(--bg-card);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      inset-block-start: 1rem;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .page-shell {
+      max-inline-size: 1260px;
+      margin-inline: auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    @media (min-width: 720px) {
+      .page-shell {
+        padding: 1.75rem 1.5rem 3.5rem;
+      }
+    }
+
+    /* Operational Schedule-Board Header */
+    .board-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-inline-start: 4px solid var(--blue);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 1.25rem 1.25rem 1.125rem;
+      margin-block-end: 1rem;
+    }
+
+    .board-header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .board-title-group {
+      min-inline-size: 0;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--blue-ink);
+      margin-block-end: 0.25rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .board-subtitle {
+      margin: 0.35rem 0 0;
+      color: var(--ink-secondary);
+      font-size: 0.9375rem;
+      max-inline-size: 68ch;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-pill .status-dot {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .status-pill[data-mode="synthetic"] {
+      background: var(--amber-tint);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+
+    .status-pill[data-mode="synthetic"] .status-dot {
+      background: var(--amber);
+    }
+
+    .status-pill[data-mode="custom"] {
+      background: var(--green-tint);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+    }
+
+    .status-pill[data-mode="custom"] .status-dot {
+      background: var(--green);
+    }
+
+    /* Always-visible local privacy notice */
+    .privacy-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin-block-start: 1rem;
+      padding: 0.65rem 0.9rem;
+      background: var(--blue-tint);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-sm);
+      color: var(--blue-ink);
+      font-size: 0.85rem;
+    }
+
+    .privacy-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--blue-border);
+      color: var(--blue-ink);
+      flex-shrink: 0;
+    }
+
+    /* Primary Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 1rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    button,
+    .file-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: 2.5rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button,
+      .file-trigger {
+        transition: none;
+      }
+    }
+
+    button:focus-visible,
+    .file-trigger:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--ink-muted);
+    }
+
+    .btn-amber {
+      background: var(--amber-tint);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+    }
+
+    .btn-amber:hover {
+      background: #FEF3C7;
+      border-color: var(--amber);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      min-block-size: 2rem;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8125rem;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 1.125rem 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      margin-block-end: 0.75rem;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-block-end: 1rem;
+    }
+
+    @media (min-width: 860px) {
+      .input-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .schema-hint {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 0.4rem 0.6rem;
+      margin-block-end: 0.6rem;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .csv-textarea {
+      width: 100%;
+      min-block-size: 11.5rem;
+      padding: 0.7rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--ink-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .csv-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-block-start: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Policy Form & :user-invalid Validation */
+    .policy-card {
+      margin-block-end: 1.25rem;
+    }
+
+    .policy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-block-end: 0.2rem;
+    }
+
+    .field .hint {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      margin-block-end: 0.35rem;
+      min-block-size: 1.1rem;
+    }
+
+    .field input {
+      width: 100%;
+      min-block-size: 2.35rem;
+      padding: 0.45rem 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .error-msg {
+      display: none;
+      margin-block-start: 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--red-ink);
+    }
+
+    .field input:is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--red);
+      background-color: var(--red-tint);
+    }
+
+    .field input:is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    .field input:is(:user-valid, .user-valid-fallback) {
+      border-color: var(--border-strong);
+    }
+
+    .policy-note {
+      margin: 0.8rem 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Validation Error Panel */
+    .error-panel {
+      background: var(--red-tint);
+      border: 1px solid var(--red-border);
+      border-inline-start: 4px solid var(--red);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      margin-block-end: 1.25rem;
+      color: var(--red-ink);
+    }
+
+    .error-panel h2 {
+      color: var(--red-ink);
+      font-size: 0.9375rem;
+      margin-block-end: 0.45rem;
+    }
+
+    .error-list {
+      margin: 0;
+      padding-inline-start: 1.25rem;
+      font-size: 0.85rem;
+      font-family: var(--font-mono);
+    }
+
+    .error-list li + li {
+      margin-block-start: 0.25rem;
+    }
+
+    /* Prominent Synthetic Data Disclaimer */
+    .synthetic-banner {
+      background: var(--amber-tint);
+      border: 1px solid var(--amber-border);
+      border-inline-start: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.15rem;
+      margin-block-end: 1rem;
+      color: var(--amber-ink);
+    }
+
+    .synthetic-banner-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-block-end: 0.25rem;
+    }
+
+    .synthetic-banner p {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* Empty Workspace State */
+    .empty-state {
+      text-align: left;
+      padding: 2rem 1.5rem;
+      border-style: dashed;
+      border-color: var(--border-strong);
+    }
+
+    .empty-state h2 {
+      font-size: 1.05rem;
+      margin-block-end: 0.4rem;
+    }
+
+    .empty-state p {
+      margin: 0 0 0.9rem;
+      color: var(--ink-secondary);
+      max-inline-size: 68ch;
+    }
+
+    /* Output Sections */
+    .results-section[hidden],
+    .empty-state[hidden],
+    .synthetic-banner[hidden],
+    .error-panel[hidden] {
+      display: none;
+    }
+
+    .results-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results-meta strong {
+      color: var(--ink-primary);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+      margin-block-end: 1.1rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.45rem, 2.3vw, 1.85rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .kpi-value.tone-red {
+      color: var(--red);
+    }
+
+    .kpi-value.tone-amber {
+      color: var(--amber);
+    }
+
+    .kpi-value.tone-green {
+      color: var(--green);
+    }
+
+    .kpi-value.tone-blue {
+      color: var(--blue);
+    }
+
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .variance-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .variance-tag.over {
+      background: var(--red-tint);
+      color: var(--red-ink);
+      border: 1px solid var(--red-border);
+    }
+
+    .variance-tag.under {
+      background: var(--green-tint);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+    }
+
+    .variance-tag.neutral {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-block-end: 1.1rem;
+    }
+
+    @media (min-width: 960px) {
+      .charts-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.9rem;
+      margin-block-end: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-swatch {
+      inline-size: 0.7rem;
+      block-size: 0.7rem;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .chart-stage {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .chart-empty {
+      padding: 1.5rem 0.75rem;
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .cost-breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+      margin-block-start: 0.85rem;
+      padding-block-start: 0.85rem;
+      border-block-start: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 520px) {
+      .cost-breakdown-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .cost-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+    }
+
+    .cost-cell-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+    }
+
+    .cost-cell-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .cost-cell-hours {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    /* Responsive Accessible Tables (Modern Web Guidance) */
+    .tables-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .table-card-note {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      margin: 0 0 0.75rem;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(460px, 70vh);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      container-type: inline-size;
+      background: var(--bg-card);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+    }
+
+    .data-table caption {
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border-block-end: 1px solid var(--border-subtle);
+    }
+
+    .data-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .data-table thead th {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 0.65rem 0.85rem;
+      border-block-end: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .data-table tbody th,
+    .data-table tbody td {
+      padding: 0.65rem 0.85rem;
+      border-block-end: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .data-table tbody tr:last-child th,
+    .data-table tbody tr:last-child td {
+      border-block-end: 0;
+    }
+
+    .data-table tbody tr:hover th,
+    .data-table tbody tr:hover td {
+      background: var(--bg-row-hover);
+    }
+
+    .data-table tbody th[scope="row"] {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--ink-primary);
+      text-align: left;
+    }
+
+    .num-cell {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .data-table thead th.num-col {
+      text-align: right;
+    }
+
+    .types-cell {
+      white-space: normal;
+      min-inline-size: 10rem;
+      color: var(--ink-secondary);
+      font-size: 0.82rem;
+    }
+
+    .band-badge {
+      display: inline-block;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .band-low {
+      background: var(--green-tint);
+      color: var(--green-ink);
+      border-color: var(--green-border);
+    }
+
+    .band-monitor {
+      background: var(--blue-tint);
+      color: var(--blue-ink);
+      border-color: var(--blue-border);
+    }
+
+    .band-informal {
+      background: var(--amber-tint);
+      color: var(--amber-ink);
+      border-color: var(--amber-border);
+    }
+
+    .band-formal {
+      background: var(--red-tint);
+      color: var(--red-ink);
+      border-color: var(--red-border);
+    }
+
+    .table-empty-msg {
+      padding: 1.15rem 1rem;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .table-empty-msg.clear-ok {
+      background: var(--green-tint);
+      border-color: var(--green-border);
+      color: var(--green-ink);
+      font-weight: 500;
+    }
+
+    /* Container-query stacked card layout on narrow table containers */
+    #bradford-table {
+      --label-2: "Spells (S)";
+      --label-3: "Days Lost (D)";
+      --label-4: "Score (S^2 x D)";
+      --label-5: "Band";
+      --label-6: "Recorded Types";
+    }
+
+    #rest-table {
+      --label-2: "Previous Shift End";
+      --label-3: "Next Shift Start";
+      --label-4: "Rest Gap (h)";
+      --label-5: "Shortfall (h)";
+    }
+
+    @container (width < 580px) {
+      .data-table,
+      .data-table thead,
+      .data-table tbody,
+      .data-table tr,
+      .data-table th,
+      .data-table td {
+        display: block;
+      }
+
+      .data-table thead {
+        display: none;
+      }
+
+      .data-table tbody {
+        padding: 0.65rem;
+      }
+
+      .data-table tbody tr {
+        margin-block-end: 0.85rem;
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        background: var(--bg-card);
+      }
+
+      .data-table tbody tr:last-child {
+        margin-block-end: 0;
+      }
+
+      .data-table tbody th[scope="row"] {
+        position: sticky;
+        inset-block-start: 0;
+        inset-inline-start: auto;
+        z-index: 2;
+        background: var(--bg-subtle);
+        border-block-end: 1px solid var(--border-subtle);
+      }
+
+      .data-table tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.75rem;
+        text-align: right;
+        white-space: normal;
+      }
+
+      .data-table tbody td::before {
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--ink-secondary);
+        text-align: left;
+      }
+
+      .data-table tbody td:nth-child(2)::before { content: var(--label-2) ": "; }
+      .data-table tbody td:nth-child(3)::before { content: var(--label-3) ": "; }
+      .data-table tbody td:nth-child(4)::before { content: var(--label-4) ": "; }
+      .data-table tbody td:nth-child(5)::before { content: var(--label-5) ": "; }
+      .data-table tbody td:nth-child(6)::before { content: var(--label-6) ": "; }
+    }
+
+    .footer-note {
+      margin-block-start: 2rem;
+      padding-block-start: 1rem;
+      border-block-start: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to calculator</a>
+
+  <div class="page-shell">
+    <header class="board-header">
+      <div class="board-header-top">
+        <div class="board-title-group">
+          <span class="eyebrow">Operations &amp; People Analytics Utility</span>
+          <h1>Shift Cost &amp; Absence Calculator</h1>
+          <p class="board-subtitle">
+            Calculate shift labour variance in exact pence, Bradford Factor absence scores, and UK 11-hour daily rest turnarounds from standard CSV rosters.
+          </p>
+        </div>
+        <div id="workspace-status" class="status-pill" data-mode="blank">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="workspace-status-text">Blank workspace</span>
+        </div>
+      </div>
+
+      <div class="privacy-strip" role="note" aria-label="Privacy notice">
+        <span class="privacy-badge">100% Local</span>
+        <span>
+          All calculations run strictly in your browser with zero network requests and zero data leaving your device. Use anonymised staff IDs (such as STAFF-01) instead of personal names wherever possible.
+        </span>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <div class="toolbar" role="region" aria-label="Primary actions">
+        <div class="toolbar-group">
+          <button type="button" id="btn-analyse" class="btn-primary">Analyse CSV data</button>
+          <button type="button" id="btn-synthetic" class="btn-amber">Generate random synthetic demo</button>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="btn-clear-top" class="btn-ghost">Clear all</button>
+        </div>
+      </div>
+
+      <section aria-label="CSV data inputs" class="input-grid">
+        <div class="card">
+          <div class="card-header">
+            <label for="shift-csv-input"><strong>Shift &amp; Labour CSV</strong></label>
+            <div>
+              <input type="file" id="shift-file-input" accept=".csv,text/csv" class="visually-hidden">
+              <button type="button" id="btn-upload-shifts" class="btn-secondary btn-sm">Upload shift CSV</button>
+            </div>
+          </div>
+          <code class="schema-hint">staff_id,date,start_time,end_time,scheduled_hours,actual_hours,hourly_rate_gbp,overtime_multiplier,agency_cover_hours,agency_rate_gbp</code>
+          <textarea
+            id="shift-csv-input"
+            class="csv-textarea"
+            spellcheck="false"
+            placeholder="Paste shift CSV rows including the header row, or upload a local .csv file. Overnight shifts (end_time earlier than start_time) are supported."
+          ></textarea>
+          <div class="field-meta-row">
+            <span id="shift-line-count">0 shift rows pasted</span>
+            <span>Dates: YYYY-MM-DD or DD/MM/YYYY</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <label for="absence-csv-input"><strong>Absence Spells CSV</strong></label>
+            <div>
+              <input type="file" id="absence-file-input" accept=".csv,text/csv" class="visually-hidden">
+              <button type="button" id="btn-upload-absences" class="btn-secondary btn-sm">Upload absence CSV</button>
+            </div>
+          </div>
+          <code class="schema-hint">staff_id,start_date,end_date,working_days_lost,absence_type</code>
+          <textarea
+            id="absence-csv-input"
+            class="csv-textarea"
+            spellcheck="false"
+            placeholder="Paste absence spell CSV rows including the header row, or upload a local .csv file. Each row counts as one distinct absence spell."
+          ></textarea>
+          <div class="field-meta-row">
+            <span id="absence-line-count">0 absence rows pasted</span>
+            <span>One row per distinct absence spell</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card policy-card" aria-labelledby="policy-heading">
+        <div class="card-header">
+          <h2 id="policy-heading">Policy &amp; Period Parameters</h2>
+          <button type="button" id="btn-reset-policy" class="btn-ghost btn-sm">Reset defaults</button>
+        </div>
+
+        <form id="policy-form" novalidate>
+          <div class="policy-grid">
+            <div class="field">
+              <label for="param-headcount">Headcount override</label>
+              <span id="hint-headcount" class="hint">Optional: leave blank to auto-detect</span>
+              <input
+                type="number"
+                id="param-headcount"
+                name="headcount"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                aria-describedby="hint-headcount"
+                data-error="err-headcount"
+                placeholder="Auto"
+              >
+              <div id="err-headcount" class="error-msg">Error: Enter a whole number of 1 or higher, or leave blank.</div>
+            </div>
+
+            <div class="field">
+              <label for="param-working-days">Working days in period</label>
+              <span id="hint-working-days" class="hint">Optional: e.g. 22 (month) or 252 (year)</span>
+              <input
+                type="number"
+                id="param-working-days"
+                name="periodWorkingDays"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                aria-describedby="hint-working-days"
+                data-error="err-working-days"
+                placeholder="Auto"
+              >
+              <div id="err-working-days" class="error-msg">Error: Enter a whole number of 1 or higher, or leave blank.</div>
+            </div>
+
+            <div class="field">
+              <label for="param-min-rest">Min daily rest (hours)</label>
+              <span id="hint-min-rest" class="hint">UK WTR standard: 11 hours</span>
+              <input
+                type="number"
+                id="param-min-rest"
+                name="minRestHours"
+                min="0"
+                max="24"
+                step="0.5"
+                value="11"
+                required
+                inputmode="decimal"
+                aria-describedby="hint-min-rest"
+                data-error="err-min-rest"
+              >
+              <div id="err-min-rest" class="error-msg">Error: Enter a number between 0 and 24 hours.</div>
+            </div>
+
+            <div class="field">
+              <label for="param-bradford-monitor">Bradford: Monitor</label>
+              <span id="hint-bradford-monitor" class="hint">Illustrative default: 51</span>
+              <input
+                type="number"
+                id="param-bradford-monitor"
+                name="bradfordMonitor"
+                min="1"
+                step="1"
+                value="51"
+                required
+                inputmode="numeric"
+                aria-describedby="hint-bradford-monitor"
+                data-error="err-bradford-monitor"
+              >
+              <div id="err-bradford-monitor" class="error-msg">Error: Must be a positive integer below Informal threshold.</div>
+            </div>
+
+            <div class="field">
+              <label for="param-bradford-informal">Bradford: Informal review</label>
+              <span id="hint-bradford-informal" class="hint">Illustrative default: 125</span>
+              <input
+                type="number"
+                id="param-bradford-informal"
+                name="bradfordInformal"
+                min="2"
+                step="1"
+                value="125"
+                required
+                inputmode="numeric"
+                aria-describedby="hint-bradford-informal"
+                data-error="err-bradford-informal"
+              >
+              <div id="err-bradford-informal" class="error-msg">Error: Must be greater than Monitor and below Formal threshold.</div>
+            </div>
+
+            <div class="field">
+              <label for="param-bradford-formal">Bradford: Formal review</label>
+              <span id="hint-bradford-formal" class="hint">Illustrative default: 400</span>
+              <input
+                type="number"
+                id="param-bradford-formal"
+                name="bradfordFormal"
+                min="3"
+                step="1"
+                value="400"
+                required
+                inputmode="numeric"
+                aria-describedby="hint-bradford-formal"
+                data-error="err-bradford-formal"
+              >
+              <div id="err-bradford-formal" class="error-msg">Error: Must be greater than the Informal threshold.</div>
+            </div>
+          </div>
+          <p class="policy-note">
+            Bradford thresholds are illustrative configurable guidelines only (S x S x D). Always align trigger levels with your organisation policy and statutory reasonable adjustments.
+          </p>
+        </form>
+      </section>
+
+      <div id="validation-error-panel" class="error-panel" role="alert" hidden>
+        <h2>CSV validation issues found</h2>
+        <ul id="validation-error-list" class="error-list"></ul>
+      </div>
+
+      <section id="empty-state" class="card empty-state" aria-label="Empty workspace">
+        <h2>Workspace ready for local CSV analysis</h2>
+        <p>
+          No data is pre-loaded. Paste or upload your own Shift CSV, Absence CSV, or both, then select <strong>Analyse CSV data</strong>. To inspect charts, rest-gap flags, and export formats without preparing a file first, select <strong>Generate random synthetic demo</strong>.
+        </p>
+        <button type="button" id="btn-synthetic-empty" class="btn-amber">Generate random synthetic demo</button>
+      </section>
+
+      <section id="results-section" class="results-section" aria-label="Analysis results" hidden>
+        <div id="synthetic-banner" class="synthetic-banner" role="status" hidden>
+          <div class="synthetic-banner-title">Synthetic Demonstration Data Active</div>
+          <p>
+            Random synthetic shift and absence data generated in your browser for demonstration only (not real workplace records). Click Clear and paste or upload your own CSVs for an accurate breakdown.
+          </p>
+        </div>
+
+        <div class="results-bar">
+          <div id="results-meta" class="results-meta"></div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-export-csv" class="btn-secondary btn-sm">Download Summary CSV</button>
+            <button type="button" id="btn-export-json" class="btn-secondary btn-sm">Download JSON Report</button>
+            <button type="button" id="btn-clear-results" class="btn-ghost btn-sm">Clear all</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" aria-label="Key operational indicators">
+          <article class="kpi-card">
+            <span class="kpi-label">Absence Rate</span>
+            <span id="kpi-absence-rate" class="kpi-value">0.00%</span>
+            <span id="kpi-absence-sub" class="kpi-sub">No working days calculated</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Total Days Lost</span>
+            <span id="kpi-days-lost" class="kpi-value">0</span>
+            <span id="kpi-days-sub" class="kpi-sub">0 spells across 0 staff</span>
+          </article>
+
+          <article class="kpi-card">
+            <span id="kpi-rest-label" class="kpi-label">11h Rest-Gap Flags</span>
+            <span id="kpi-rest-flags" class="kpi-value">0</span>
+            <span id="kpi-rest-sub" class="kpi-sub">No shift turnarounds checked</span>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Total Labour Cost</span>
+            <span id="kpi-labour-cost" class="kpi-value">£0.00</span>
+            <span id="kpi-labour-sub" class="kpi-sub">
+              <span id="kpi-variance-badge" class="variance-tag neutral">Variance £0.00</span>
+            </span>
+          </article>
+        </div>
+
+        <div class="charts-grid" aria-label="Visual operational breakdowns">
+          <article class="card">
+            <div class="card-header">
+              <h2>Top Bradford Factor Scores</h2>
+              <span class="eyebrow">Illustrative bands</span>
+            </div>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--green);"></span>Low</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>Monitor</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--amber);"></span>Informal review</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--red);"></span>Formal review</span>
+            </div>
+            <div id="bradford-chart-stage" class="chart-stage"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Labour Cost Breakdown (GBP)</h2>
+              <span class="eyebrow">Exact integer pence</span>
+            </div>
+            <div class="chart-legend" aria-hidden="true">
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--blue);"></span>Scheduled / Regular</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--amber);"></span>Overtime</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: var(--red);"></span>Agency cover</span>
+            </div>
+            <div id="cost-chart-stage" class="chart-stage"></div>
+            <div class="cost-breakdown-grid" aria-label="Labour cost component summary">
+              <div class="cost-cell">
+                <span class="cost-cell-label">Scheduled</span>
+                <span id="cost-val-scheduled" class="cost-cell-value">£0.00</span>
+                <span id="cost-hrs-scheduled" class="cost-cell-hours">0h</span>
+              </div>
+              <div class="cost-cell">
+                <span class="cost-cell-label">Regular actual</span>
+                <span id="cost-val-regular" class="cost-cell-value">£0.00</span>
+                <span id="cost-hrs-regular" class="cost-cell-hours">0h</span>
+              </div>
+              <div class="cost-cell">
+                <span class="cost-cell-label">Overtime</span>
+                <span id="cost-val-overtime" class="cost-cell-value">£0.00</span>
+                <span id="cost-hrs-overtime" class="cost-cell-hours">0h</span>
+              </div>
+              <div class="cost-cell">
+                <span class="cost-cell-label">Agency cover</span>
+                <span id="cost-val-agency" class="cost-cell-value">£0.00</span>
+                <span id="cost-hrs-agency" class="cost-cell-hours">0h</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="tables-stack">
+          <article class="card">
+            <div class="card-header">
+              <h2 id="bradford-table-heading">Bradford Factor Breakdown by Staff ID</h2>
+            </div>
+            <p id="bradford-table-note" class="table-card-note">
+              Sorted descending by Bradford score (S x S x D). Thresholds are configurable illustrative bands.
+            </p>
+            <div id="bradford-empty-msg" class="table-empty-msg" hidden>
+              No absence spells recorded in the current analysis.
+            </div>
+            <div id="bradford-table-region" tabindex="0" role="region" aria-labelledby="bradford-table-caption" class="table-wrapper">
+              <table id="bradford-table" class="data-table">
+                <caption id="bradford-table-caption">Bradford Factor scores per anonymised staff ID</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Staff ID</th>
+                    <th scope="col" class="num-col">Spells (S)</th>
+                    <th scope="col" class="num-col">Days Lost (D)</th>
+                    <th scope="col" class="num-col">Score (S^2 x D)</th>
+                    <th scope="col">Band</th>
+                    <th scope="col">Recorded Types</th>
+                  </tr>
+                </thead>
+                <tbody id="bradford-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 id="rest-table-heading">Short-Turnaround Rest-Gap Flags (&lt; 11h)</h2>
+            </div>
+            <p id="rest-table-note" class="table-card-note">
+              Flags consecutive shifts per staff ID with less than the configured daily rest standard, including overnight shifts crossing midnight.
+            </p>
+            <div id="rest-empty-msg" class="table-empty-msg" hidden></div>
+            <div id="rest-table-region" tabindex="0" role="region" aria-labelledby="rest-table-caption" class="table-wrapper">
+              <table id="rest-table" class="data-table">
+                <caption id="rest-table-caption">Consecutive shift turnarounds below daily rest threshold</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Staff ID</th>
+                    <th scope="col">Previous Shift End</th>
+                    <th scope="col">Next Shift Start</th>
+                    <th scope="col" class="num-col">Rest Gap (h)</th>
+                    <th scope="col" class="num-col">Shortfall (h)</th>
+                  </tr>
+                </thead>
+                <tbody id="rest-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span>Offline operational calculator: integer-pence GBP arithmetic, zero external dependencies, zero data transmission.</span>
+      <span>UK Working Time Regulations daily rest reference: 11 consecutive hours in each 24-hour period.</span>
+    </footer>
+  </div>
+
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="workforce-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Engine = window.ShiftAbsenceEngine;
+      if (!Engine) return;
+
+      /* DOM references */
+      var shiftInput = document.getElementById('shift-csv-input');
+      var absenceInput = document.getElementById('absence-csv-input');
+      var shiftFileInput = document.getElementById('shift-file-input');
+      var absenceFileInput = document.getElementById('absence-file-input');
+      var shiftLineCount = document.getElementById('shift-line-count');
+      var absenceLineCount = document.getElementById('absence-line-count');
+
+      var policyForm = document.getElementById('policy-form');
+      var paramHeadcount = document.getElementById('param-headcount');
+      var paramWorkingDays = document.getElementById('param-working-days');
+      var paramMinRest = document.getElementById('param-min-rest');
+      var paramMonitor = document.getElementById('param-bradford-monitor');
+      var paramInformal = document.getElementById('param-bradford-informal');
+      var paramFormal = document.getElementById('param-bradford-formal');
+
+      var workspaceStatus = document.getElementById('workspace-status');
+      var workspaceStatusText = document.getElementById('workspace-status-text');
+      var errorPanel = document.getElementById('validation-error-panel');
+      var errorList = document.getElementById('validation-error-list');
+      var emptyState = document.getElementById('empty-state');
+      var resultsSection = document.getElementById('results-section');
+      var syntheticBanner = document.getElementById('synthetic-banner');
+      var resultsMeta = document.getElementById('results-meta');
+      var announcer = document.getElementById('live-announcer');
+
+      var kpiAbsenceRate = document.getElementById('kpi-absence-rate');
+      var kpiAbsenceSub = document.getElementById('kpi-absence-sub');
+      var kpiDaysLost = document.getElementById('kpi-days-lost');
+      var kpiDaysSub = document.getElementById('kpi-days-sub');
+      var kpiRestLabel = document.getElementById('kpi-rest-label');
+      var kpiRestFlags = document.getElementById('kpi-rest-flags');
+      var kpiRestSub = document.getElementById('kpi-rest-sub');
+      var kpiLabourCost = document.getElementById('kpi-labour-cost');
+      var kpiLabourSub = document.getElementById('kpi-labour-sub');
+
+      var bradfordChartStage = document.getElementById('bradford-chart-stage');
+      var costChartStage = document.getElementById('cost-chart-stage');
+      var costValScheduled = document.getElementById('cost-val-scheduled');
+      var costHrsScheduled = document.getElementById('cost-hrs-scheduled');
+      var costValRegular = document.getElementById('cost-val-regular');
+      var costHrsRegular = document.getElementById('cost-hrs-regular');
+      var costValOvertime = document.getElementById('cost-val-overtime');
+      var costHrsOvertime = document.getElementById('cost-hrs-overtime');
+      var costValAgency = document.getElementById('cost-val-agency');
+      var costHrsAgency = document.getElementById('cost-hrs-agency');
+
+      var bradfordTableNote = document.getElementById('bradford-table-note');
+      var bradfordEmptyMsg = document.getElementById('bradford-empty-msg');
+      var bradfordTableRegion = document.getElementById('bradford-table-region');
+      var bradfordTbody = document.getElementById('bradford-tbody');
+
+      var restTableHeading = document.getElementById('rest-table-heading');
+      var restEmptyMsg = document.getElementById('rest-empty-msg');
+      var restTableRegion = document.getElementById('rest-table-region');
+      var restTbody = document.getElementById('rest-tbody');
+
+      var state = {
+        isSynthetic: false,
+        lastAnalysis: null,
+      };
+
+      /* --------------------------------------------------------------------
+       * Accessible Live Announcements & :user-invalid ARIA Synchronisation
+       * -------------------------------------------------------------------- */
+      var announceTimer;
+      function announceStatus(message) {
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+        announceTimer = setTimeout(function () {
+          announcer.textContent = message;
+        }, 60);
+      }
+
+      function linkError(el, shown) {
+        var errorId = el.dataset.error;
+        if (!errorId) return;
+        var ids = (el.getAttribute('aria-describedby') || '')
+          .split(/\s+/)
+          .filter(function (id) { return id && id !== errorId; });
+        if (shown) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      }
+
+      function validateCrossFieldThresholds() {
+        var mon = Number(paramMonitor.value);
+        var inf = Number(paramInformal.value);
+        var frm = Number(paramFormal.value);
+
+        paramMonitor.setCustomValidity('');
+        paramInformal.setCustomValidity('');
+        paramFormal.setCustomValidity('');
+
+        if (Number.isFinite(mon) && Number.isFinite(inf) && mon >= inf) {
+          paramMonitor.setCustomValidity('Monitor threshold must be lower than Informal threshold.');
+          paramInformal.setCustomValidity('Informal threshold must be higher than Monitor threshold.');
+        }
+        if (Number.isFinite(inf) && Number.isFinite(frm) && inf >= frm) {
+          paramInformal.setCustomValidity('Informal threshold must be lower than Formal threshold.');
+          paramFormal.setCustomValidity('Formal threshold must be higher than Informal threshold.');
+        }
+      }
+
+      var supportsUserInvalid = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('selector(:user-invalid)');
+      var dirtyFields = new WeakMap();
+      var flaggedFields = new WeakSet();
+
+      function syncFieldAria(el, announceIfError) {
+        if (!el || !el.matches || !el.matches('input, select, textarea')) return;
+        validateCrossFieldThresholds();
+
+        var isInvalid;
+        if (supportsUserInvalid) {
+          isInvalid = el.matches(':user-invalid');
+        } else {
+          var meta = dirtyFields.get(el);
+          isInvalid = Boolean(meta && meta.hasBlurred && !el.validity.valid);
+          el.classList.toggle('user-invalid-fallback', isInvalid);
+          el.classList.toggle('user-valid-fallback', Boolean(meta && meta.hasBlurred && el.validity.valid));
+        }
+
+        if (isInvalid) {
+          el.setAttribute('aria-invalid', 'true');
+          linkError(el, true);
+          flaggedFields.add(el);
+          if (announceIfError && el.dataset.error) {
+            var errNode = document.getElementById(el.dataset.error);
+            if (errNode) {
+              var lbl = el.labels && el.labels[0] ? el.labels[0].textContent.trim() + ': ' : '';
+              announceStatus(lbl + errNode.textContent.trim());
+            }
+          }
+        } else if (flaggedFields.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+          el.setAttribute('aria-invalid', 'false');
+          linkError(el, false);
+          flaggedFields.delete(el);
+        }
+      }
+
+      policyForm.querySelectorAll('input').forEach(function (input) {
+        input.setAttribute('aria-invalid', 'false');
+      });
+
+      policyForm.addEventListener('blur', function (e) {
+        var target = e.target;
+        var meta = dirtyFields.get(target) || { hasInteracted: false, hasBlurred: false };
+        meta.hasBlurred = true;
+        dirtyFields.set(target, meta);
+        syncFieldAria(target, true);
+      }, true);
+
+      policyForm.addEventListener('input', function (e) {
+        var target = e.target;
+        var meta = dirtyFields.get(target) || { hasInteracted: false, hasBlurred: false };
+        meta.hasInteracted = true;
+        dirtyFields.set(target, meta);
+        validateCrossFieldThresholds();
+        [paramMonitor, paramInformal, paramFormal].forEach(function (el) {
+          if (el.hasAttribute('aria-invalid')) syncFieldAria(el, false);
+        });
+        syncFieldAria(target, false);
+        if (state.lastAnalysis && policyForm.checkValidity()) {
+          runAnalysis({ silent: true });
+        }
+      });
+
+      policyForm.addEventListener('change', function (e) {
+        syncFieldAria(e.target, true);
+      }, true);
+
+      policyForm.addEventListener('invalid', function (e) {
+        dirtyFields.set(e.target, { hasInteracted: true, hasBlurred: true });
+        syncFieldAria(e.target, false);
+      }, true);
+
+      /* --------------------------------------------------------------------
+       * UI Helpers
+       * -------------------------------------------------------------------- */
+      function countDataLines(text) {
+        var lines = String(text || '')
+          .split(/\r?\n/)
+          .map(function (l) { return l.trim(); })
+          .filter(function (l) { return l.length > 0; });
+        return lines.length > 1 ? lines.length - 1 : 0;
+      }
+
+      function updateLineCounters() {
+        var sCount = countDataLines(shiftInput.value);
+        var aCount = countDataLines(absenceInput.value);
+        shiftLineCount.textContent = sCount + (sCount === 1 ? ' shift row pasted' : ' shift rows pasted');
+        absenceLineCount.textContent = aCount + (aCount === 1 ? ' absence row pasted' : ' absence rows pasted');
+      }
+
+      function setWorkspaceMode(mode, label) {
+        workspaceStatus.setAttribute('data-mode', mode);
+        workspaceStatusText.textContent = label;
+      }
+
+      function formatHours(val) {
+        var num = Number(val || 0);
+        return (Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, '')) + 'h';
+      }
+
+      function showErrors(errors) {
+        errorList.textContent = '';
+        if (!errors || errors.length === 0) {
+          errorPanel.hidden = true;
+          return;
+        }
+        var maxShown = 15;
+        for (var i = 0; i < Math.min(errors.length, maxShown); i++) {
+          var err = errors[i];
+          var li = document.createElement('li');
+          li.textContent = '[' + err.source + ' row ' + err.row + ' / ' + err.field + '] ' + err.message;
+          errorList.appendChild(li);
+        }
+        if (errors.length > maxShown) {
+          var more = document.createElement('li');
+          more.textContent = 'And ' + (errors.length - maxShown) + ' more validation issue(s).';
+          errorList.appendChild(more);
+        }
+        errorPanel.hidden = false;
+      }
+
+      function readPolicyInputs() {
+        validateCrossFieldThresholds();
+        if (!policyForm.checkValidity()) {
+          policyForm.querySelectorAll('input').forEach(function (el) {
+            if (!el.validity.valid) {
+              dirtyFields.set(el, { hasInteracted: true, hasBlurred: true });
+              el.classList.add('user-invalid-fallback');
+            }
+            syncFieldAria(el, false);
+          });
+          var firstInvalid = policyForm.querySelector(':invalid');
+          if (firstInvalid) firstInvalid.focus();
+          return null;
+        }
+
+        return {
+          headcount: paramHeadcount.value.trim() !== '' ? Number(paramHeadcount.value) : undefined,
+          periodWorkingDays: paramWorkingDays.value.trim() !== '' ? Number(paramWorkingDays.value) : undefined,
+          minRestHours: Number(paramMinRest.value),
+          bradfordThresholds: {
+            monitor: Number(paramMonitor.value),
+            informal: Number(paramInformal.value),
+            formal: Number(paramFormal.value),
+          },
+        };
+      }
+
+      /* --------------------------------------------------------------------
+       * SVG Chart Builders (Pure DOM, Zero External Dependencies)
+       * -------------------------------------------------------------------- */
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function svgEl(tag, attrs, text) {
+        var node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            node.setAttribute(k, String(attrs[k]));
+          });
+        }
+        if (text !== undefined) {
+          node.textContent = String(text);
+        }
+        return node;
+      }
+
+      function bandColour(bandKey) {
+        if (bandKey === 'formal') return '#DC2626';
+        if (bandKey === 'informal') return '#D97706';
+        if (bandKey === 'monitor') return '#0284C7';
+        return '#059669';
+      }
+
+      function renderBradfordChart(bradfordSummary) {
+        bradfordChartStage.textContent = '';
+        var records = bradfordSummary.records.slice(0, 10);
+
+        if (records.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'chart-empty';
+          empty.textContent = 'Add absence spells to render the Bradford Factor score chart.';
+          bradfordChartStage.appendChild(empty);
+          return;
+        }
+
+        var t = bradfordSummary.thresholds;
+        var width = 540;
+        var margin = { top: 22, right: 64, bottom: 26, left: 88 };
+        var rowHeight = 28;
+        var barHeight = 16;
+        var plotWidth = width - margin.left - margin.right;
+        var plotHeight = Math.max(120, records.length * rowHeight);
+        var height = margin.top + plotHeight + margin.bottom;
+
+        var maxScore = Math.max(records[0].score, t.monitor, 50);
+        var xMax = Math.ceil((maxScore * 1.12) / 10) * 10;
+        var scaleX = function (v) { return margin.left + (v / xMax) * plotWidth; };
+
+        var svg = svgEl('svg', {
+          viewBox: '0 0 ' + width + ' ' + height,
+          role: 'img',
+          'aria-label': 'Horizontal bar chart of top Bradford Factor scores by staff ID',
+        });
+        svg.appendChild(svgEl('title', null, 'Top Bradford Factor Scores'));
+        svg.appendChild(svgEl('desc', null, 'Top ' + records.length + ' staff IDs sorted descending by Bradford Factor score, coloured by configurable review band.'));
+
+        // Vertical grid baseline
+        svg.appendChild(svgEl('line', {
+          x1: margin.left,
+          y1: margin.top,
+          x2: margin.left,
+          y2: margin.top + plotHeight,
+          stroke: '#CBD5E1',
+          'stroke-width': 1,
+        }));
+
+        // Illustrative threshold reference lines where in range
+        var refs = [
+          { label: 'M ' + t.monitor, value: t.monitor, color: '#0284C7' },
+          { label: 'I ' + t.informal, value: t.informal, color: '#D97706' },
+          { label: 'F ' + t.formal, value: t.formal, color: '#DC2626' },
+        ];
+        refs.forEach(function (ref) {
+          if (ref.value > 0 && ref.value <= xMax) {
+            var rx = scaleX(ref.value);
+            svg.appendChild(svgEl('line', {
+              x1: rx,
+              y1: margin.top,
+              x2: rx,
+              y2: margin.top + plotHeight,
+              stroke: ref.color,
+              'stroke-width': 1,
+              'stroke-dasharray': '3 3',
+              opacity: '0.65',
+            }));
+            svg.appendChild(svgEl('text', {
+              x: rx,
+              y: margin.top - 6,
+              'text-anchor': 'middle',
+              fill: ref.color,
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              'font-size': 10,
+              'font-weight': 600,
+            }, ref.label));
+          }
+        });
+
+        records.forEach(function (rec, idx) {
+          var yCenter = margin.top + idx * rowHeight + rowHeight / 2;
+          var barY = yCenter - barHeight / 2;
+          var barW = Math.max(3, (rec.score / xMax) * plotWidth);
+          var fill = bandColour(rec.bandKey);
+
+          svg.appendChild(svgEl('text', {
+            x: margin.left - 10,
+            y: yCenter + 4,
+            'text-anchor': 'end',
+            fill: '#18181B',
+            'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            'font-size': 11.5,
+            'font-weight': 600,
+          }, rec.staff_id));
+
+          svg.appendChild(svgEl('rect', {
+            x: margin.left,
+            y: barY,
+            width: barW,
+            height: barHeight,
+            rx: 3,
+            fill: fill,
+          }));
+
+          svg.appendChild(svgEl('text', {
+            x: margin.left + barW + 7,
+            y: yCenter + 4,
+            'text-anchor': 'start',
+            fill: '#18181B',
+            'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+            'font-size': 11.5,
+            'font-weight': 700,
+          }, String(rec.score)));
+        });
+
+        bradfordChartStage.appendChild(svg);
+      }
+
+      function renderCostChart(labourCosts) {
+        costChartStage.textContent = '';
+
+        var maxPence = Math.max(labourCosts.scheduledCostPence, labourCosts.totalActualCostPence);
+        if (maxPence <= 0) {
+          var empty = document.createElement('div');
+          empty.className = 'chart-empty';
+          empty.textContent = 'Add shift records to render the scheduled vs actual labour cost chart.';
+          costChartStage.appendChild(empty);
+          return;
+        }
+
+        var width = 540;
+        var height = 168;
+        var margin = { top: 20, right: 108, bottom: 26, left: 106 };
+        var plotWidth = width - margin.left - margin.right;
+        var xMax = maxPence * 1.08;
+        var scaleW = function (pence) { return (pence / xMax) * plotWidth; };
+
+        var svg = svgEl('svg', {
+          viewBox: '0 0 ' + width + ' ' + height,
+          role: 'img',
+          'aria-label': 'Stacked horizontal bar chart comparing scheduled labour cost against actual regular, overtime, and agency cover costs',
+        });
+        svg.appendChild(svgEl('title', null, 'Labour Cost Comparison in GBP'));
+        svg.appendChild(svgEl(
+          'desc',
+          null,
+          'Scheduled cost ' + Engine.formatGBP(labourCosts.scheduledCostPence) +
+          ' compared with total actual cost ' + Engine.formatGBP(labourCosts.totalActualCostPence) +
+          ' (regular ' + Engine.formatGBP(labourCosts.regularActualCostPence) +
+          ', overtime ' + Engine.formatGBP(labourCosts.overtimeCostPence) +
+          ', agency ' + Engine.formatGBP(labourCosts.agencyCostPence) + ').'
+        ));
+
+        // Vertical axis
+        svg.appendChild(svgEl('line', {
+          x1: margin.left,
+          y1: margin.top,
+          x2: margin.left,
+          y2: height - margin.bottom,
+          stroke: '#CBD5E1',
+          'stroke-width': 1,
+        }));
+
+        // Row 1: Scheduled Baseline
+        var y1 = margin.top + 16;
+        var barH = 30;
+        var schedW = Math.max(2, scaleW(labourCosts.scheduledCostPence));
+
+        svg.appendChild(svgEl('text', {
+          x: margin.left - 12,
+          y: y1 + barH / 2 + 4,
+          'text-anchor': 'end',
+          fill: '#18181B',
+          'font-family': 'ui-sans-serif, -apple-system, sans-serif',
+          'font-size': 12.5,
+          'font-weight': 600,
+        }, 'Scheduled'));
+
+        svg.appendChild(svgEl('rect', {
+          x: margin.left,
+          y: y1,
+          width: schedW,
+          height: barH,
+          rx: 4,
+          fill: '#0284C7',
+          opacity: '0.78',
+        }));
+
+        svg.appendChild(svgEl('text', {
+          x: margin.left + schedW + 10,
+          y: y1 + barH / 2 + 4,
+          'text-anchor': 'start',
+          fill: '#18181B',
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          'font-size': 12,
+          'font-weight': 700,
+        }, Engine.formatGBP(labourCosts.scheduledCostPence)));
+
+        // Row 2: Stacked Actual Cost (Regular + Overtime + Agency)
+        var y2 = y1 + barH + 28;
+        svg.appendChild(svgEl('text', {
+          x: margin.left - 12,
+          y: y2 + barH / 2 + 4,
+          'text-anchor': 'end',
+          fill: '#18181B',
+          'font-family': 'ui-sans-serif, -apple-system, sans-serif',
+          'font-size': 12.5,
+          'font-weight': 600,
+        }, 'Actual Total'));
+
+        var segments = [
+          { pence: labourCosts.regularActualCostPence, fill: '#0284C7' },
+          { pence: labourCosts.overtimeCostPence, fill: '#D97706' },
+          { pence: labourCosts.agencyCostPence, fill: '#DC2626' },
+        ];
+
+        var cursorX = margin.left;
+        segments.forEach(function (seg) {
+          if (seg.pence <= 0) return;
+          var segW = Math.max(2, scaleW(seg.pence));
+          svg.appendChild(svgEl('rect', {
+            x: cursorX,
+            y: y2,
+            width: segW,
+            height: barH,
+            fill: seg.fill,
+          }));
+          cursorX += segW;
+        });
+
+        svg.appendChild(svgEl('text', {
+          x: cursorX + 10,
+          y: y2 + barH / 2 + 4,
+          'text-anchor': 'start',
+          fill: '#18181B',
+          'font-family': 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          'font-size': 12,
+          'font-weight': 700,
+        }, Engine.formatGBP(labourCosts.totalActualCostPence)));
+
+        // Dashed vertical marker showing scheduled baseline on actual row
+        svg.appendChild(svgEl('line', {
+          x1: margin.left + schedW,
+          y1: y1,
+          x2: margin.left + schedW,
+          y2: y2 + barH + 8,
+          stroke: '#18181B',
+          'stroke-width': 1,
+          'stroke-dasharray': '3 3',
+          opacity: '0.4',
+        }));
+
+        costChartStage.appendChild(svg);
+      }
+
+      /* --------------------------------------------------------------------
+       * Tables Rendering
+       * -------------------------------------------------------------------- */
+      function renderBradfordTable(bradfordSummary) {
+        var t = bradfordSummary.thresholds;
+        bradfordTableNote.textContent =
+          'Sorted descending by Bradford score (S x S x D). Active illustrative thresholds: Monitor >= ' +
+          t.monitor + ', Informal review >= ' + t.informal + ', Formal review >= ' + t.formal + '.';
+
+        bradfordTbody.textContent = '';
+
+        if (bradfordSummary.records.length === 0) {
+          bradfordEmptyMsg.hidden = false;
+          bradfordTableRegion.hidden = true;
+          return;
+        }
+
+        bradfordEmptyMsg.hidden = true;
+        bradfordTableRegion.hidden = false;
+
+        bradfordSummary.records.forEach(function (rec) {
+          var tr = document.createElement('tr');
+
+          var th = document.createElement('th');
+          th.scope = 'row';
+          th.textContent = rec.staff_id;
+          tr.appendChild(th);
+
+          var tdSpells = document.createElement('td');
+          tdSpells.className = 'num-cell';
+          tdSpells.textContent = String(rec.spells);
+          tr.appendChild(tdSpells);
+
+          var tdDays = document.createElement('td');
+          tdDays.className = 'num-cell';
+          tdDays.textContent = String(rec.daysLost);
+          tr.appendChild(tdDays);
+
+          var tdScore = document.createElement('td');
+          tdScore.className = 'num-cell';
+          tdScore.textContent = String(rec.score);
+          tr.appendChild(tdScore);
+
+          var tdBand = document.createElement('td');
+          var badge = document.createElement('span');
+          badge.className = 'band-badge band-' + rec.bandKey;
+          badge.textContent = rec.band;
+          tdBand.appendChild(badge);
+          tr.appendChild(tdBand);
+
+          var tdTypes = document.createElement('td');
+          tdTypes.className = 'types-cell';
+          tdTypes.textContent = rec.absenceTypes.length ? rec.absenceTypes.join(', ') : 'Unspecified';
+          tr.appendChild(tdTypes);
+
+          bradfordTbody.appendChild(tr);
+        });
+      }
+
+      function renderRestTable(restFlags, meta) {
+        var thresholdLabel = formatHours(meta.minRestHours);
+        restTableHeading.textContent = 'Short-Turnaround Rest-Gap Flags (< ' + thresholdLabel + ')';
+        restTbody.textContent = '';
+
+        if (meta.totalShiftRows === 0) {
+          restEmptyMsg.className = 'table-empty-msg';
+          restEmptyMsg.textContent = 'No shift records loaded to evaluate daily rest turnarounds.';
+          restEmptyMsg.hidden = false;
+          restTableRegion.hidden = true;
+          return;
+        }
+
+        if (restFlags.length === 0) {
+          restEmptyMsg.className = 'table-empty-msg clear-ok';
+          restEmptyMsg.textContent =
+            'All consecutive shift turnarounds meet or exceed the configured ' + thresholdLabel + ' daily rest standard.';
+          restEmptyMsg.hidden = false;
+          restTableRegion.hidden = true;
+          return;
+        }
+
+        restEmptyMsg.hidden = true;
+        restTableRegion.hidden = false;
+
+        restFlags.forEach(function (flag) {
+          var tr = document.createElement('tr');
+
+          var th = document.createElement('th');
+          th.scope = 'row';
+          th.textContent = flag.staff_id;
+          tr.appendChild(th);
+
+          var tdPrev = document.createElement('td');
+          tdPrev.className = 'num-cell';
+          tdPrev.style.textAlign = 'left';
+          tdPrev.textContent = flag.previousShiftEnd;
+          tr.appendChild(tdPrev);
+
+          var tdNext = document.createElement('td');
+          tdNext.className = 'num-cell';
+          tdNext.style.textAlign = 'left';
+          tdNext.textContent = flag.nextShiftStart;
+          tr.appendChild(tdNext);
+
+          var tdGap = document.createElement('td');
+          tdGap.className = 'num-cell';
+          var gapBadge = document.createElement('span');
+          gapBadge.className = 'band-badge ' + (flag.gapHours < 9 ? 'band-formal' : 'band-informal');
+          gapBadge.textContent = flag.isOverlap ? flag.gapHours + 'h (overlap)' : flag.gapHours + 'h';
+          tdGap.appendChild(gapBadge);
+          tr.appendChild(tdGap);
+
+          var tdShort = document.createElement('td');
+          tdShort.className = 'num-cell';
+          tdShort.textContent = '-' + flag.shortfallHours + 'h';
+          tr.appendChild(tdShort);
+
+          restTbody.appendChild(tr);
+        });
+      }
+
+      /* --------------------------------------------------------------------
+       * Main Analysis Render Pipeline
+       * -------------------------------------------------------------------- */
+      function renderAnalysis(analysis) {
+        var meta = analysis.meta;
+        var lc = analysis.labourCosts;
+        var bs = analysis.bradfordSummary;
+        var rf = analysis.restFlags;
+
+        emptyState.hidden = true;
+        resultsSection.hidden = false;
+        syntheticBanner.hidden = !meta.isSynthetic;
+
+        // Metadata strip
+        resultsMeta.textContent = '';
+        var metaItems = [
+          ['Staff', String(meta.effectiveHeadcount)],
+          ['Working days', String(meta.periodWorkingDays)],
+          ['Shifts', String(meta.totalShiftRows)],
+          ['Absence spells', String(meta.totalAbsenceSpells)],
+          ['Rest floor', formatHours(meta.minRestHours)],
+        ];
+        metaItems.forEach(function (pair) {
+          var span = document.createElement('span');
+          span.textContent = pair[0] + ': ';
+          var strong = document.createElement('strong');
+          strong.textContent = pair[1];
+          span.appendChild(strong);
+          resultsMeta.appendChild(span);
+        });
+
+        // KPI 1: Absence Rate
+        kpiAbsenceRate.textContent = analysis.absenceRatePct.toFixed(2) + '%';
+        kpiAbsenceRate.className = 'kpi-value ' + (
+          analysis.absenceRatePct >= 5 ? 'tone-red' :
+          analysis.absenceRatePct >= 3 ? 'tone-amber' : 'tone-blue'
+        );
+        kpiAbsenceSub.textContent =
+          meta.effectiveHeadcount > 0 && meta.periodWorkingDays > 0
+            ? 'Headcount ' + meta.effectiveHeadcount + ' x ' + meta.periodWorkingDays + ' working days'
+            : 'Provide headcount & working days for absence rate';
+
+        // KPI 2: Total Days Lost
+        kpiDaysLost.textContent = String(analysis.totalDaysLost);
+        kpiDaysLost.className = 'kpi-value';
+        kpiDaysSub.textContent =
+          bs.totalSpells + (bs.totalSpells === 1 ? ' spell' : ' spells') +
+          ' across ' + bs.staffWithAbsence + ' staff';
+
+        // KPI 3: Daily Rest Flags
+        kpiRestLabel.textContent = formatHours(meta.minRestHours) + ' Rest-Gap Flags';
+        kpiRestFlags.textContent = String(rf.length);
+        kpiRestFlags.className = 'kpi-value ' + (
+          meta.totalShiftRows === 0 ? '' :
+          rf.length > 0 ? 'tone-red' : 'tone-green'
+        );
+        if (meta.totalShiftRows === 0) {
+          kpiRestSub.textContent = 'No shifts loaded';
+        } else if (rf.length === 0) {
+          kpiRestSub.textContent = 'All turnarounds meet ' + formatHours(meta.minRestHours) + ' standard';
+        } else {
+          kpiRestSub.textContent = 'Shortest turnaround: ' + rf[0].gapHours + 'h (' + rf[0].staff_id + ')';
+        }
+
+        // KPI 4: Total Labour Cost & Variance
+        kpiLabourCost.textContent = Engine.formatGBP(lc.totalActualCostPence);
+        kpiLabourCost.className = 'kpi-value';
+        kpiLabourSub.textContent = '';
+
+        var varBadge = document.createElement('span');
+        var varClass = lc.variancePence > 0 ? 'over' : lc.variancePence < 0 ? 'under' : 'neutral';
+        varBadge.className = 'variance-tag ' + varClass;
+        varBadge.textContent = 'Variance ' + Engine.formatGBP(lc.variancePence, { showSign: true });
+        kpiLabourSub.appendChild(varBadge);
+        kpiLabourSub.appendChild(document.createTextNode(' vs ' + Engine.formatGBP(lc.scheduledCostPence)));
+
+        // Cost breakdown tiles
+        costValScheduled.textContent = Engine.formatGBP(lc.scheduledCostPence);
+        costHrsScheduled.textContent = formatHours(lc.scheduledHours);
+        costValRegular.textContent = Engine.formatGBP(lc.regularActualCostPence);
+        costHrsRegular.textContent = formatHours(lc.regularActualHours);
+        costValOvertime.textContent = Engine.formatGBP(lc.overtimeCostPence);
+        costHrsOvertime.textContent = formatHours(lc.overtimeHours);
+        costValAgency.textContent = Engine.formatGBP(lc.agencyCostPence);
+        costHrsAgency.textContent = formatHours(lc.agencyHours);
+
+        // Charts & Tables
+        renderBradfordChart(bs);
+        renderCostChart(lc);
+        renderBradfordTable(bs);
+        renderRestTable(rf, meta);
+      }
+
+      function runAnalysis(options) {
+        var opts = options || {};
+        var policy = readPolicyInputs();
+        if (!policy) {
+          announceStatus('Check highlighted policy parameters before analysing.');
+          return;
+        }
+
+        var shiftText = shiftInput.value.trim();
+        var absenceText = absenceInput.value.trim();
+
+        if (!shiftText && !absenceText) {
+          showErrors([
+            {
+              source: 'Input',
+              row: 1,
+              field: 'csv',
+              message: 'Paste or upload at least one Shift CSV or Absence CSV, or click Generate random synthetic demo.',
+            },
+          ]);
+          announceStatus('No CSV data provided. Paste or upload CSV data first.');
+          return;
+        }
+
+        var shiftParsed = Engine.parseShiftCSV(shiftText);
+        var absenceParsed = Engine.parseAbsenceCSV(absenceText);
+
+        var combinedErrors = [];
+        shiftParsed.errors.forEach(function (err) {
+          combinedErrors.push({ source: 'Shift CSV', row: err.row, field: err.field, message: err.message });
+        });
+        absenceParsed.errors.forEach(function (err) {
+          combinedErrors.push({ source: 'Absence CSV', row: err.row, field: err.field, message: err.message });
+        });
+        showErrors(combinedErrors);
+
+        if (shiftParsed.rows.length === 0 && absenceParsed.rows.length === 0) {
+          announceStatus('Unable to analyse data because all CSV rows had validation errors.');
+          return;
+        }
+
+        var analysis = Engine.analyseWorkforce({
+          shifts: shiftParsed.rows,
+          absences: absenceParsed.rows,
+          headcount: policy.headcount,
+          periodWorkingDays: policy.periodWorkingDays,
+          minRestHours: policy.minRestHours,
+          bradfordThresholds: policy.bradfordThresholds,
+          isSynthetic: state.isSynthetic,
+        });
+
+        state.lastAnalysis = analysis;
+        renderAnalysis(analysis);
+
+        if (state.isSynthetic) {
+          setWorkspaceMode('synthetic', 'Synthetic demo active');
+        } else {
+          setWorkspaceMode('custom', 'Custom CSV analysed');
+        }
+
+        if (!opts.silent) {
+          announceStatus(
+            'Analysis complete: ' +
+            analysis.absenceRatePct.toFixed(2) + '% absence rate, ' +
+            analysis.restFlags.length + ' rest-gap flag(s), total labour cost ' +
+            Engine.formatGBP(analysis.labourCosts.totalActualCostPence) + '.'
+          );
+        }
+      }
+
+      /* --------------------------------------------------------------------
+       * Actions: Synthetic Demo, File Upload, Export, Clear
+       * -------------------------------------------------------------------- */
+      function triggerSyntheticDemo() {
+        var synthetic = Engine.generateRandomSyntheticData(10, 14);
+        shiftInput.value = synthetic.shiftCSV;
+        absenceInput.value = synthetic.absenceCSV;
+        paramHeadcount.value = String(synthetic.headcount);
+        paramWorkingDays.value = String(synthetic.periodWorkingDays);
+        state.isSynthetic = true;
+        updateLineCounters();
+        showErrors([]);
+        runAnalysis({ silent: true });
+        announceStatus(
+          'Random synthetic shift and absence demonstration data generated locally in your browser. Not real workplace records.'
+        );
+      }
+
+      function clearWorkspace() {
+        shiftInput.value = '';
+        absenceInput.value = '';
+        shiftFileInput.value = '';
+        absenceFileInput.value = '';
+        paramHeadcount.value = '';
+        paramWorkingDays.value = '';
+        state.isSynthetic = false;
+        state.lastAnalysis = null;
+        updateLineCounters();
+        showErrors([]);
+        syntheticBanner.hidden = true;
+        resultsSection.hidden = true;
+        emptyState.hidden = false;
+        setWorkspaceMode('blank', 'Blank workspace');
+        announceStatus('Workspace cleared. All inputs and results removed.');
+      }
+
+      function resetPolicyDefaults() {
+        paramHeadcount.value = '';
+        paramWorkingDays.value = '';
+        paramMinRest.value = String(Engine.DEFAULT_MIN_REST_HOURS);
+        paramMonitor.value = String(Engine.DEFAULT_BRADFORD_THRESHOLDS.monitor);
+        paramInformal.value = String(Engine.DEFAULT_BRADFORD_THRESHOLDS.informal);
+        paramFormal.value = String(Engine.DEFAULT_BRADFORD_THRESHOLDS.formal);
+        policyForm.querySelectorAll('input').forEach(function (el) {
+          el.setCustomValidity('');
+          el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
+          dirtyFields.delete(el);
+          syncFieldAria(el, false);
+        });
+        if (state.lastAnalysis) {
+          runAnalysis({ silent: true });
+        }
+        announceStatus('Policy parameters reset to defaults.');
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        var blob = new Blob([content], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function bindFileUpload(fileInput, textarea, label) {
+        fileInput.addEventListener('change', function () {
+          var file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            textarea.value = String(ev.target.result || '');
+            state.isSynthetic = false;
+            updateLineCounters();
+            setWorkspaceMode('blank', label + ' loaded (ready to analyse)');
+            announceStatus(label + ' loaded locally from file.');
+          };
+          reader.onerror = function () {
+            showErrors([{ source: label, row: 1, field: 'file', message: 'Could not read the selected file.' }]);
+            announceStatus('Error reading selected CSV file.');
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      /* Event Wiring */
+      document.getElementById('btn-analyse').addEventListener('click', function () {
+        runAnalysis();
+      });
+      document.getElementById('btn-synthetic').addEventListener('click', triggerSyntheticDemo);
+      document.getElementById('btn-synthetic-empty').addEventListener('click', triggerSyntheticDemo);
+      document.getElementById('btn-clear-top').addEventListener('click', clearWorkspace);
+      document.getElementById('btn-clear-results').addEventListener('click', clearWorkspace);
+      document.getElementById('btn-reset-policy').addEventListener('click', resetPolicyDefaults);
+
+      document.getElementById('btn-upload-shifts').addEventListener('click', function () {
+        shiftFileInput.click();
+      });
+      document.getElementById('btn-upload-absences').addEventListener('click', function () {
+        absenceFileInput.click();
+      });
+
+      bindFileUpload(shiftFileInput, shiftInput, 'Shift CSV');
+      bindFileUpload(absenceFileInput, absenceInput, 'Absence CSV');
+
+      shiftInput.addEventListener('input', function () {
+        state.isSynthetic = false;
+        updateLineCounters();
+      });
+      absenceInput.addEventListener('input', function () {
+        state.isSynthetic = false;
+        updateLineCounters();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', function () {
+        if (!state.lastAnalysis) return;
+        var csv = Engine.toReportCSV(state.lastAnalysis);
+        triggerDownload('shift-absence-summary.csv', csv, 'text/csv;charset=utf-8');
+        announceStatus('Summary CSV report downloaded.');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        if (!state.lastAnalysis) return;
+        var json = Engine.toReportJSON(state.lastAnalysis);
+        triggerDownload('shift-absence-report.json', json, 'application/json;charset=utf-8');
+        announceStatus('JSON report downloaded.');
+      });
+
+      // Ensure 100% blank state on initial page load (even after browser soft reload restoring textarea state)
+      shiftInput.value = '';
+      absenceInput.value = '';
+      paramHeadcount.value = '';
+      paramWorkingDays.value = '';
+      updateLineCounters();
+    })();
+  </script>
+</body>
+</html>
